@@ -8,6 +8,9 @@ const refreshApplicationsButton = document.querySelector("#refresh-applications"
 const addCourseForm = document.querySelector("#add-course-form");
 const addCourseButton = document.querySelector("#add-course-button");
 const addMessage = document.querySelector("#add-message");
+const categoryCheckboxes = [...document.querySelectorAll('input[name="course-category"]')];
+const categorySelectionStatus = document.querySelector("#category-selection-status");
+const categoryLabels = { development: "Development", design: "Design", data: "Data" };
 
 const coursesStatus = document.querySelector("#courses-status");
 const coursesWrap = document.querySelector("#courses-table-wrap");
@@ -106,11 +109,26 @@ function renderCourses(courses) {
     const actionCell = document.createElement("td");
     actionCell.append(deleteButton);
 
+    const categoryCell = document.createElement("td");
+    const categoryTags = document.createElement("div");
+    categoryTags.className = "admin-category-tags";
+    const categories = Array.isArray(course.categories) && course.categories.length
+      ? course.categories
+      : [course.category].filter(Boolean);
+
+    categories.forEach((category) => {
+      const tag = document.createElement("span");
+      tag.className = `admin-category-tag category-${category}`;
+      tag.textContent = categoryLabels[category] || category;
+      categoryTags.append(tag);
+    });
+    categoryCell.append(categoryTags);
+
     row.append(
       createCell(String(course.id)),
       createCell(`${course.icon} ${course.name}`),
-      createCell(course.category),
-      createCell(`$${course.price}`),
+      categoryCell,
+      createCell(`${course.price}`),
       actionCell
     );
     coursesBody.append(row);
@@ -144,8 +162,8 @@ function validateNewCourse(course) {
   if (course.name === "") {
     return "Please enter the course name.";
   }
-  if (course.category === "") {
-    return "Please choose a category.";
+  if (!Array.isArray(course.categories) || course.categories.length < 2) {
+    return "Please select at least two categories.";
   }
   if (course.level === "") {
     return "Please choose a level.";
@@ -169,7 +187,7 @@ addCourseForm.addEventListener("submit", async (event) => {
   const newCourse = {
     name: document.querySelector("#course-name").value.trim(),
     icon: document.querySelector("#course-icon").value.trim(),
-    category: document.querySelector("#course-category").value,
+    categories: categoryCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value),
     level: document.querySelector("#course-level").value,
     duration_months: Number(document.querySelector("#course-duration").value),
     price: Number(document.querySelector("#course-price").value),
@@ -206,7 +224,16 @@ addCourseForm.addEventListener("submit", async (event) => {
   }
 });
 
+function updateCategorySelectionStatus() {
+  const selectedCount = categoryCheckboxes.filter((checkbox) => checkbox.checked).length;
+  categorySelectionStatus.textContent = `${selectedCount} of 3 selected · ${selectedCount >= 2 ? "Ready to add" : `Select ${2 - selectedCount} more`}`;
+  categorySelectionStatus.classList.toggle("is-valid", selectedCount >= 2);
+}
+
+categoryCheckboxes.forEach((checkbox) => checkbox.addEventListener("change", updateCategorySelectionStatus));
+
 refreshApplicationsButton.addEventListener("click", loadApplications);
 
+updateCategorySelectionStatus();
 loadApplications();
 loadCourses();
