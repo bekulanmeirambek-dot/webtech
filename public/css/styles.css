@@ -294,11 +294,22 @@ button { cursor: pointer; }
 .admin-message.is-error { color: var(--error); }
 .admin-message.is-success { color: var(--success); }
 
-/* Admin page intro also switches to the light palette. */
+/* Use one consistent soft green palette across the admin page in light mode. */
+body.admin-page.light-theme {
+  --page-bg: #eaf0e5;
+  --surface: #eaf0e5;
+  --surface-soft: #eaf0e5;
+  --input-bg: #eaf0e5;
+  --header-bg: #eaf0e5;
+  --header-border: #cbd8c3;
+  --border: #cbd8c3;
+  --header-accent: #326500;
+}
+
 body.admin-page.light-theme .page-intro {
-  background: #ffffff;
+  background: #eaf0e5;
   color: #171717;
-  border-bottom: 1px solid #d5dacd;
+  border-bottom: 1px solid #cbd8c3;
 }
 
 body.admin-page.light-theme .page-intro .intro-inner h1 {
@@ -310,63 +321,63 @@ body.admin-page.light-theme .page-intro .intro-inner p {
 }
 
 /* Admin page: improve contrast and controls in light mode. */
-body.light-theme .admin-panel {
-  background: #ffffff;
-  border-color: #d5dacd;
+body.admin-page.light-theme .admin-panel {
+  background: #eaf0e5;
+  border-color: #cbd8c3;
   box-shadow: 0 8px 24px rgb(35 45 25 / 6%);
 }
 
-body.light-theme .admin-panel .data-table {
-  background: #ffffff;
+body.admin-page.light-theme .admin-panel .data-table {
+  background: #eaf0e5;
   color: #171717;
 }
 
-body.light-theme .admin-panel .data-table th {
-  background: #e8eee2;
+body.admin-page.light-theme .admin-panel .data-table th {
+  background: #eaf0e5;
   color: #171717;
   border-bottom-color: #cbd5c0;
 }
 
-body.light-theme .admin-panel .data-table td {
+body.admin-page.light-theme .admin-panel .data-table td {
   color: #30352d;
 }
 
-body.light-theme .admin-panel .data-table tbody tr:hover {
-  background: #f3f6ee;
+body.admin-page.light-theme .admin-panel .data-table tbody tr:hover {
+  background: #eaf0e5;
 }
 
-body.light-theme .admin-panel .form-control {
-  background: #ffffff;
+body.admin-page.light-theme .admin-panel .form-control {
+  background: #eaf0e5;
   color: #171717;
   border-color: #c5cdbb;
 }
 
-body.light-theme .admin-panel .form-control::placeholder {
+body.admin-page.light-theme .admin-panel .form-control::placeholder {
   color: #73796d;
 }
 
-body.light-theme .admin-panel .form-control:focus {
+body.admin-page.light-theme .admin-panel .form-control:focus {
   border-color: #668d24;
   outline-color: #668d24;
 }
 
-body.light-theme .admin-panel .outline-btn {
-  background: #f3f6ee;
+body.admin-page.light-theme .admin-panel .outline-btn {
+  background: #eaf0e5;
   color: #26301e;
   border-color: #c5cdbb;
 }
 
-body.light-theme .admin-panel .outline-btn:hover {
-  background: #e8eee2;
+body.admin-page.light-theme .admin-panel .outline-btn:hover {
+  background: #eaf0e5;
   border-color: #668d24;
 }
 
-body.light-theme .admin-panel .danger-btn:hover {
+body.admin-page.light-theme .admin-panel .danger-btn:hover {
   background: #b42318;
   color: #ffffff;
 }
 
-body.light-theme .admin-panel .admin-message.is-success {
+body.admin-page.light-theme .admin-panel .admin-message.is-success {
   color: #326500;
 }
 
