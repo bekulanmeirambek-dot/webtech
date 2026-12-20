@@ -20,14 +20,12 @@ let selectedCategories = new Set();
 let filterLogic = "or";
 
  
-// R4: Keeps the Courses page readable in both themes.
-// common.js changes body.light-theme and saves the visitor's choice.
+// R4: Applies high-contrast colors to every Courses page element in light mode.
 function applyCoursesTheme() {
   const isLight = document.body.classList.contains("light-theme");
-  const elements = document.querySelectorAll("body, body *");
 
-  elements.forEach((element) => {
-    // Remove only the inline colors applied by this function.
+  document.querySelectorAll("body, body *").forEach((element) => {
+    // Clear only the inline overrides added by this function.
     element.style.removeProperty("background-color");
     element.style.removeProperty("color");
     element.style.removeProperty("border-color");
@@ -36,21 +34,34 @@ function applyCoursesTheme() {
 
     const classes = element.classList;
     const tag = element.tagName;
-    const isHeaderOrFooter = Boolean(element.closest("header, footer"));
-    const isInput = ["INPUT", "SELECT", "TEXTAREA"].includes(tag);
-    const isCard = tag === "ARTICLE" && element.id.startsWith("course-");
-    const isFaqSection = element.tagName === "SECTION" && classes.contains("bg-[#1b1b1b]");
-    const isHeroSection = element.tagName === "SECTION" && classes.contains("bg-black");
+    const isGreenAction = classes.contains("bg-[#b7ff00]") ||
+      classes.contains("bg-lime-400");
+    const isMuted = classes.contains("text-[#b8b8b8]") ||
+      classes.contains("text-gray-400");
+    const isAccent = classes.contains("text-[#b7ff00]") ||
+      classes.contains("text-lime-400");
 
-    if (element === document.body && classes.contains("bg-[#101010]")) {
+    // Give all text a dark default, including text without a color utility.
+    element.style.color = isGreenAction ? "#ffffff" : "#171717";
+
+    if (isMuted) element.style.color = "#555b50";
+    if (isAccent) element.style.color = "#326500";
+
+    // Green action buttons use a darker green in light mode.
+    if (isGreenAction) {
+      element.style.backgroundColor = "#326500";
+      element.style.color = "#ffffff";
+    }
+
+    // Light surfaces and page sections.
+    if (element === document.body) {
       element.style.backgroundColor = "#f6f7f2";
-    } else if (classes.contains("bg-[#101010]")) {
-      element.style.backgroundColor = "#ffffff";
-    } else if (classes.contains("bg-[#050505]") || classes.contains("bg-black")) {
-      element.style.backgroundColor = isHeaderOrFooter ? "#ffffff" : "#edf0e7";
-    } else if (classes.contains("bg-[#1b1b1b]") || classes.contains("bg-neutral-900")) {
-      element.style.backgroundColor = isFaqSection ? "#edf0e7" : "#ffffff";
-    } else if (isInput) {
+    } else if (classes.contains("bg-[#050505]") ||
+               classes.contains("bg-black")) {
+      element.style.backgroundColor = "#edf0e7";
+    } else if (classes.contains("bg-[#101010]") ||
+               classes.contains("bg-[#1b1b1b]") ||
+               classes.contains("bg-neutral-900")) {
       element.style.backgroundColor = "#ffffff";
     }
 
@@ -60,37 +71,20 @@ function applyCoursesTheme() {
       element.style.borderColor = "#d5dacd";
     }
 
-    if (classes.contains("text-white")) {
+    // Form controls need an opaque white surface and dark entered text.
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) {
+      element.style.backgroundColor = "#ffffff";
       element.style.color = "#171717";
     }
-    if (classes.contains("text-[#b8b8b8]") || classes.contains("text-gray-400")) {
-      element.style.color = "#555b50";
-    }
-    if (classes.contains("text-[#b7ff00]") || classes.contains("text-lime-400")) {
-      element.style.color = "#326500";
-    }
-    if (classes.contains("text-black")) {
-      element.style.color = "#ffffff";
-    }
 
-    // Keep active controls readable against their green background.
+    // Selected filter mode uses a bright lime background, so keep its text dark.
     if (element.matches(".filter-mode-option[aria-pressed='true']")) {
       element.style.color = "#171717";
-    }
-    if (element.matches(".category-option input:checked + span")) {
-      element.style.color = "#326500";
-    }
-
-    // The dark-green action buttons need white text in the light theme.
-    if (classes.contains("bg-[#b7ff00]") ||
-        classes.contains("bg-lime-400")) {
-      element.style.backgroundColor = "#326500";
-      if (classes.contains("text-black")) element.style.color = "#ffffff";
     }
   });
 }
 
-// Apply the restored theme after common.js has initialized it.
+// common.js restores the saved theme before this deferred script executes.
 applyCoursesTheme();
 
 const courseThemeButton = document.querySelector("#theme-toggle");
