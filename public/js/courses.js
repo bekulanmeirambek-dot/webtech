@@ -35,7 +35,7 @@ function createCourseCard(course) {
   const description = document.createElement("p");
   description.textContent = course.description;
 
-  const footer = document.createElement("div");
+  const footer = document.createElement("footer");
   footer.classList.add("course-card-footer");
 
   const price = document.createElement("strong");
@@ -86,10 +86,13 @@ function renderCompareTable() {
 
   courses.forEach((course) => {
     const row = document.createElement("tr");
-    const values = [course.name, formatDuration(course.duration_months), course.level, `$${course.price}`];
+    const values = [course.name, formatDuration(course.duration_months), course.level, `${course.price}`];
 
-    values.forEach((value) => {
-      const cell = document.createElement("td");
+    values.forEach((value, index) => {
+      const cell = document.createElement(index === 0 ? "th" : "td");
+      if (index === 0) {
+        cell.scope = "row";
+      }
       cell.textContent = value;
       row.append(cell);
     });
@@ -130,6 +133,7 @@ function showStatus(text, isError) {
 }
 
 async function loadCourses() {
+  courseList.setAttribute("aria-busy", "true");
   showStatus("Loading courses…", false);
 
   try {
@@ -141,10 +145,12 @@ async function loadCourses() {
 
     courses = await response.json();
   } catch (error) {
+    courseList.setAttribute("aria-busy", "false");
     showStatus("Sorry, the courses could not be loaded. Please check that the server is running and try again.", true);
     return;
   }
 
+  courseList.setAttribute("aria-busy", "false");
   courseStatus.hidden = true;
   fillCourseSelect();
   renderCompareTable();
