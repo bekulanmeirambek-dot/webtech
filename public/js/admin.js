@@ -144,8 +144,8 @@ function validateNewCourse(course) {
   if (course.name === "") {
     return "Please enter the course name.";
   }
-  if (!Array.isArray(course.categories) || course.categories.length === 0) {
-    return "Please choose at least one category.";
+  if (!Array.isArray(course.categories) || course.categories.length < 2) {
+    return "Please choose at least two categories.";
   }
   if (course.level === "") {
     return "Please choose a level.";
