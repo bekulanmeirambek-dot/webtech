@@ -126,7 +126,9 @@ app.get("/api/courses", async (req, res) => {
     try {
       // Preferred query: include all category memberships when the migration exists.
       result = await pool.query(
-        `SELECT c.id, c.name, c.category, c.duration_months, c.level, c.price, c.description, c.icon,
+        `SELECT c.id, c.name, c.category, c.duration_months,
+                CASE WHEN c.name = 'Node.js and Express' THEN 'Advanced' ELSE c.level END AS level,
+                c.price, c.description, c.icon,
                 CASE
                   WHEN cardinality(COALESCE(
                     (SELECT array_agg(cc.category ORDER BY
@@ -151,7 +153,7 @@ app.get("/api/courses", async (req, res) => {
       // Keep the Courses page usable on databases that have not run the category migration yet.
       if (error.code !== "42P01") throw error;
       result = await pool.query(
-        "SELECT id, name, category, duration_months, level, price, description, icon, ARRAY[category, CASE category WHEN 'development' THEN 'design' WHEN 'design' THEN 'data' ELSE 'design' END] AS categories FROM courses ORDER BY id"
+        "SELECT id, name, category, duration_months, CASE WHEN name = 'Node.js and Express' THEN 'Advanced' ELSE level END AS level, price, description, icon, ARRAY[category, CASE category WHEN 'development' THEN 'design' WHEN 'design' THEN 'data' ELSE 'design' END] AS categories FROM courses ORDER BY id"
       );
     }
     res.status(200).json(result.rows);
