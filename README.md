@@ -26,7 +26,7 @@ Other technical changes made while preparing the final version (not part of the 
 
 | Change | Why | File(s) |
 |---|---|---|
-| The third page (`about.html`) was removed and its content moved to the two remaining pages (see the table below) | The team has two members, so the site has two pages | `public/index.html`, `public/courses.html` |
+| The third page (`about.html`) was removed and its content moved to the two remaining pages (see the table below) | The current site navigation has two main pages | `public/index.html`, `public/courses.html` |
 | The Courses page uses Tailwind utility classes for its layout and components; shared site styling and the Home page use the project stylesheet | Documented the actual styling approach used by the current pages. | `public/courses.html`, `public/css/styles.css` |
 | The "Compare courses" table and the course list in the contact form are built from the database; the "Format" column (always "Online") became "Level" | They must show the same courses as the cards, also after the admin adds or deletes a course | `public/js/courses.js`, `public/courses.html` |
 | "Learn more" links on the home page point to `courses.html#course-1`, `#course-2`, `#course-3`; the page scrolls to the card after the cards are loaded | Card ids now come from the database | `public/index.html`, `public/js/courses.js` |
