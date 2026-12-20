@@ -170,6 +170,20 @@ function applyCoursesTheme() {
       element.style.color = "#596454";
     }
   });
+
+  // Reapply category counter colors after theme changes. The loop above clears
+  // inline styles, so counters must be styled again even when no filter runs.
+  document.querySelectorAll(".category-count").forEach((countElement) => {
+    countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
+    countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
+    countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
+    countElement.style.minWidth = "1.5rem";
+    countElement.style.textAlign = "center";
+    countElement.style.display = "inline-flex";
+    countElement.style.alignItems = "center";
+    countElement.style.justifyContent = "center";
+    countElement.style.opacity = "1";
+  });
 }
 
 // common.js restores the saved theme before this deferred script executes.
