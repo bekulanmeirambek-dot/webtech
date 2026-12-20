@@ -260,61 +260,77 @@ function courseMatchesCategories(course) {
   return selected.every((category) => courseCategories.includes(category));
 }
 
+function normalizeSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 function updateFilterInterface(matchingCount = courses.length) {
   const selectedCount = selectedCategories.size;
+  const searchTerm = normalizeSearchText(searchInput.value);
 
   categoryCheckboxes.forEach((checkbox) => {
     const category = checkbox.value;
     const option = checkbox.closest(".category-option");
     const countElement = option?.querySelector("[data-category-count]");
-    const categoryCount = courses.filter((course) =>
-      normalizeCategories(course.category).includes(category)
-    ).length;
 
-    if (countElement) countElement.textContent = String(categoryCount);
+    // Update each category count while the user types in the search field.
+    const categoryCount = courses.filter((course) => {
+      const text = normalizeSearchText([
+        course.name, course.description, course.level,
+        ...normalizeCategories(course.category)
+      ].join(" "));
+      return normalizeCategories(course.category).includes(category) &&
+        (!searchTerm || text.includes(searchTerm));
+    }).length;
 
-    // Keep the selected state visible and prevent choosing empty categories.
+    if (countElement) {
+      countElement.textContent = String(categoryCount);
+      const isLight = document.body.classList.contains("light-theme");
+      countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
+      countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
+      countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
+      countElement.style.minWidth = "1.5rem";
+      countElement.style.textAlign = "center";
+    }
+
     checkbox.disabled = categoryCount === 0 && !checkbox.checked;
     option?.classList.toggle("opacity-40", categoryCount === 0 && !checkbox.checked);
     option?.classList.toggle("cursor-not-allowed", categoryCount === 0 && !checkbox.checked);
-    option?.classList.toggle("border-[#b7ff00]", checkbox.checked);
-    option?.classList.toggle("bg-[#b7ff00]/10", checkbox.checked);
-    option?.classList.toggle("border-[#383838]", !checkbox.checked);
-    option?.setAttribute("aria-label", `${categoryNames[category] || category}: ${categoryCount} courses`);
+    option?.setAttribute("aria-label", `${categoryNames[category] || category}: ${categoryCount} matching courses`);
   });
 
   clearFiltersButton.disabled = selectedCount === 0 && searchInput.value.trim() === "";
 
   filterLogicButtons.forEach((button) => {
-    const isActive = button.dataset.filterLogic === filterLogic;
-    button.setAttribute("aria-pressed", String(isActive));
+    button.setAttribute("aria-pressed", String(button.dataset.filterLogic === filterLogic));
   });
 
-  const filterModeIndicator = document.querySelector(".filter-mode-indicator");
-  if (filterModeIndicator) {
-    filterModeIndicator.style.transform = filterLogic === "and" ? "translateX(100%)" : "translateX(0)";
+  const indicator = document.querySelector(".filter-mode-indicator");
+  if (indicator) {
+    indicator.style.transform = filterLogic === "and" ? "translateX(100%)" : "translateX(0)";
   }
 
-  if (selectedCount === 0) {
-    filterSummary.textContent = `All categories · ${matchingCount} courses found`;
-  } else {
-    const names = [...selectedCategories].map((category) => categoryNames[category] || category);
-    const logicLabel = filterLogic === "or" ? "OR" : "AND";
-    filterSummary.textContent = `${selectedCount} selected (${logicLabel}): ${names.join(", ")} · ${matchingCount} found`;
-  }
+  const names = [...selectedCategories].map((category) => categoryNames[category] || category);
+  const categoryLabel = selectedCount
+    ? `${selectedCount} selected (${filterLogic.toUpperCase()}): ${names.join(", ")}`
+    : "All categories";
+  const searchLabel = searchTerm ? ` · Search: "${searchInput.value.trim()}"` : "";
+  filterSummary.textContent = `${categoryLabel}${searchLabel} · ${matchingCount} courses found`;
 }
 
 function renderCourses() {
-  const searchTerm = searchInput.value.trim().toLowerCase();
+  const searchTerm = normalizeSearchText(searchInput.value);
 
   const matchingCourses = courses.filter((course) => {
     const matchesCategory = courseMatchesCategories(course);
-    const searchableText = [
-      course.name,
-      course.description,
-      course.level,
+    const searchableText = normalizeSearchText([
+      course.name, course.description, course.level,
       ...normalizeCategories(course.category)
-    ].join(" ").toLowerCase();
+    ].join(" "));
     return matchesCategory && searchableText.includes(searchTerm);
   });
 
