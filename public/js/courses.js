@@ -19,6 +19,53 @@ let courses = [];
 let selectedCategories = new Set();
 let filterLogic = "or";
 
+ 
+// R4: Applies Tailwind color classes for the saved light/dark theme on the Courses page.
+const courseThemeButton = document.querySelector("#theme-toggle");
+const darkToLightClasses = {
+  "bg-[#101010]": "bg-[#f6f7f2]",
+  "bg-[#050505]": "bg-white",
+  "bg-black": "bg-white",
+  "bg-[#1b1b1b]": "bg-white",
+  "bg-neutral-900": "bg-white",
+  "text-white": "text-[#171717]",
+  "text-[#b8b8b8]": "text-[#555b50]",
+  "text-[#b7ff00]": "text-[#326500]",
+  "border-[#383838]": "border-[#d5dacd]",
+  "border-neutral-700": "border-[#d5dacd]",
+  "border-neutral-800": "border-[#d5dacd]",
+  "bg-[#b7ff00]": "bg-[#326500]",
+  "hover:bg-[#a4e600]": "hover:bg-[#274f00]",
+  "text-black": "text-white",
+  "text-lime-400": "text-[#326500]",
+  "bg-lime-400": "bg-[#326500]",
+  "hover:bg-lime-300": "hover:bg-[#274f00]"
+};
+
+function applyCoursesTheme() {
+  const isLight = document.body.classList.contains("light-theme");
+
+  document.querySelectorAll("body, body *").forEach((element) => {
+    Object.entries(darkToLightClasses).forEach(([darkClass, lightClass]) => {
+      const fromClass = isLight ? darkClass : lightClass;
+      const toClass = isLight ? lightClass : darkClass;
+
+      if (element.classList.contains(fromClass)) {
+        element.classList.replace(fromClass, toClass);
+      }
+    });
+  });
+}
+
+if (courseThemeButton) {
+  courseThemeButton.addEventListener("click", () => {
+    applyCoursesTheme();
+  });
+}
+
+// Respect the theme restored by common.js when the page loads.
+applyCoursesTheme();
+
 const categoryNames = {
   development: "Development",
   design: "Design",
@@ -140,6 +187,7 @@ function renderCourses() {
   matchingCourses.forEach((course) => {
     courseList.append(createCourseCard(course));
   });
+  applyCoursesTheme();
 
   noCoursesMessage.textContent = courses.length === 0
     ? "No courses have been added yet."
@@ -169,6 +217,8 @@ function renderCompareTable() {
 
     compareBody.append(row);
   });
+
+  applyCoursesTheme();
 }
 
 // Fill the course selector once, without adding duplicate options on a retry.
