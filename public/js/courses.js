@@ -4,6 +4,7 @@ const searchInput = document.querySelector("#course-search");
 const categoryCheckboxes = document.querySelectorAll(".category-filter");
 const filterLogicInput = document.querySelector("#filter-logic");
 const filterLogicButtons = document.querySelectorAll(".filter-mode-option");
+const filterModeSwitch = document.querySelector(".filter-mode-switch");
 const clearFiltersButton = document.querySelector("#clear-filters");
 const filterSummary = document.querySelector("#filter-summary");
 const noCoursesMessage = document.querySelector("#no-courses");
@@ -97,6 +98,7 @@ function updateFilterInterface() {
   });
 
   clearFiltersButton.disabled = selectedCount === 0;
+  filterModeSwitch.dataset.value = filterLogic;
 
   filterLogicButtons.forEach((button) => {
     const isActive = button.dataset.filterLogic === filterLogic;
