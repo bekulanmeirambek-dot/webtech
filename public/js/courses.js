@@ -38,7 +38,7 @@ function normalizeCategories(category) {
 
 function createCourseCard(course) {
   const article = document.createElement("article");
-  article.classList.add("course-card", "flex", "w-full", "flex-col", "gap-3", "rounded-xl", "border", "border-neutral-700", "bg-neutral-900", "p-6", "shadow-lg", "md:w-[calc(50%-12px)]", "lg:w-[calc(33.333%-16px)]");
+  article.classList.add("flex", "w-full", "flex-col", "gap-3", "rounded-xl", "border", "border-neutral-700", "bg-neutral-900", "p-6", "shadow-lg", "md:w-[calc(50%-12px)]", "lg:w-[calc(33.333%-16px)]");
   article.id = `course-${course.id}`;
 
   const icon = createCourseThumb(course.category);
