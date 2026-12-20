@@ -15,6 +15,43 @@ const retryButton = document.querySelector("#course-retry");
 const compareBody = document.querySelector("#compare-body");
 const courseSelect = document.querySelector("#course");
 
+const backToTopButton = document.querySelector("#back-to-top");
+if (backToTopButton) {
+  backToTopButton.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    const startPosition = window.scrollY;
+    const distance = -startPosition;
+    const duration = 1100;
+    let startTime = null;
+
+    function animateScroll(timestamp) {
+      if (startTime === null) startTime = timestamp;
+
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easedProgress = progress < 0.5
+        ? 4 * progress * progress * progress
+        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+      window.scrollTo(0, startPosition + distance * easedProgress);
+
+      if (progress < 1) {
+        window.requestAnimationFrame(animateScroll);
+      }
+    }
+
+    window.requestAnimationFrame(animateScroll);
+  });
+}
+
+
 let courses = [];
 let selectedCategories = new Set();
 let filterLogic = "or";
