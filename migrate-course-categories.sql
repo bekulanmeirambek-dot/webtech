@@ -39,8 +39,8 @@ WHERE name IN ('Web Development','Python Basics','UI/UX Design','Java Fundamenta
 ON CONFLICT (course_id, category) DO NOTHING;
 
 
--- Ensure at least one sample course is available at the Advanced level.
+-- Set an existing course to Advanced; do not add or rename any course.
 UPDATE courses
 SET level = 'Advanced'
-WHERE name = 'Frontend Advanced'
+WHERE name = 'Node.js and Express'
   AND level <> 'Advanced';
