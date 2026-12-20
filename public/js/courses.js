@@ -3,6 +3,8 @@ const courseList = document.querySelector("#course-list");
 const searchInput = document.querySelector("#course-search");
 const categoryCheckboxes = document.querySelectorAll(".category-filter");
 const filterLogicSelect = document.querySelector("#filter-logic");
+const clearFiltersButton = document.querySelector("#clear-filters");
+const filterSummary = document.querySelector("#filter-summary");
 const noCoursesMessage = document.querySelector("#no-courses");
 const courseCount = document.querySelector("#course-count");
 const courseStatus = document.querySelector("#course-status");
@@ -15,8 +17,21 @@ let courses = [];
 let selectedCategories = new Set();
 let filterLogic = "or";
 
+const categoryNames = {
+  development: "Development",
+  design: "Design",
+  data: "Data"
+};
+
 function formatDuration(months) {
   return months === 1 ? "1 month" : `${months} months`;
+}
+
+function normalizeCategories(category) {
+  const values = Array.isArray(category) ? category : [category];
+  return values
+    .filter(Boolean)
+    .map((value) => String(value).trim().toLowerCase());
 }
 
 function createCourseCard(course) {
@@ -62,20 +77,33 @@ function courseMatchesCategories(course) {
     return true;
   }
 
-  // Supports a single category string now and an array of categories in the future.
-  const courseCategories = Array.isArray(course.category)
-    ? course.category
-    : [course.category];
+  const courseCategories = normalizeCategories(course.category);
+  const selected = [...selectedCategories];
 
   if (filterLogic === "or") {
-    return [...selectedCategories].some((category) =>
-      courseCategories.includes(category)
-    );
+    return selected.some((category) => courseCategories.includes(category));
   }
 
-  return [...selectedCategories].every((category) =>
-    courseCategories.includes(category)
-  );
+  return selected.every((category) => courseCategories.includes(category));
+}
+
+function updateFilterInterface() {
+  const selectedCount = selectedCategories.size;
+
+  categoryCheckboxes.forEach((checkbox) => {
+    const option = checkbox.closest(".category-option");
+    option.classList.toggle("is-selected", checkbox.checked);
+  });
+
+  clearFiltersButton.disabled = selectedCount === 0;
+
+  if (selectedCount === 0) {
+    filterSummary.textContent = "No categories selected · Showing all courses";
+  } else {
+    const names = [...selectedCategories].map((category) => categoryNames[category] || category);
+    const logicLabel = filterLogic === "or" ? "OR" : "AND";
+    filterSummary.textContent = `${selectedCount} selected: ${names.join(", ")} · ${logicLabel} mode`;
+  }
 }
 
 function renderCourses() {
@@ -83,22 +111,27 @@ function renderCourses() {
 
   const matchingCourses = courses.filter((course) => {
     const matchesCategory = courseMatchesCategories(course);
-    const searchableText = `${course.name} ${course.description} ${course.level}`.toLowerCase();
-    const matchesSearch = searchableText.includes(searchTerm);
-    return matchesCategory && matchesSearch;
+    const searchableText = [
+      course.name,
+      course.description,
+      course.level,
+      ...normalizeCategories(course.category)
+    ].join(" ").toLowerCase();
+    return matchesCategory && searchableText.includes(searchTerm);
   });
 
   courseList.replaceChildren();
-
   matchingCourses.forEach((course) => {
     courseList.append(createCourseCard(course));
   });
 
   noCoursesMessage.textContent = courses.length === 0
     ? "No courses have been added yet."
-    : "No courses match your search. Try another keyword, category, or filter logic.";
+    : "No courses match these filters. Try changing the categories, logic, or search phrase.";
   noCoursesMessage.hidden = matchingCourses.length !== 0;
   courseCount.textContent = `Showing ${matchingCourses.length} of ${courses.length} courses`;
+
+  updateFilterInterface();
 }
 
 // The comparison table uses the same data as the course cards.
@@ -111,9 +144,7 @@ function renderCompareTable() {
 
     values.forEach((value, index) => {
       const cell = document.createElement(index === 0 ? "th" : "td");
-      if (index === 0) {
-        cell.scope = "row";
-      }
+      if (index === 0) cell.scope = "row";
       cell.textContent = value;
       row.append(cell);
     });
@@ -122,11 +153,14 @@ function renderCompareTable() {
   });
 }
 
-// The contact form can choose any course from the database (the "Other" option stays last).
+// Fill the course selector once, without adding duplicate options on a retry.
 function fillCourseSelect() {
   const otherOption = courseSelect.querySelector('option[value="Other"]');
 
   courses.forEach((course) => {
+    const alreadyExists = [...courseSelect.options].some((option) => option.value === course.name);
+    if (alreadyExists) return;
+
     const option = document.createElement("option");
     option.value = course.name;
     option.textContent = course.name;
@@ -134,16 +168,11 @@ function fillCourseSelect() {
   });
 }
 
-// Cards appear after the data arrives, so links like courses.html#course-2 need one more jump.
 function scrollToHashTarget() {
-  if (!window.location.hash) {
-    return;
-  }
+  if (!window.location.hash) return;
 
   const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
-  if (target) {
-    target.scrollIntoView();
-  }
+  if (target) target.scrollIntoView();
 }
 
 function showStatus(text, isError) {
@@ -159,15 +188,18 @@ async function loadCourses() {
 
   try {
     const response = await fetch("/api/courses");
-
     if (!response.ok) {
       throw new Error(`The server answered with status ${response.status}`);
     }
 
-    courses = await response.json();
+    const data = await response.json();
+    if (!Array.isArray(data)) {
+      throw new Error("The server returned an invalid courses response.");
+    }
+    courses = data;
   } catch (error) {
     courseList.setAttribute("aria-busy", "false");
-    showStatus("Sorry, the courses could not be loaded. Please check that the server is running and try again.", true);
+    showStatus("Sorry, courses could not be loaded. Please check the connection and try again.", true);
     return;
   }
 
@@ -188,8 +220,6 @@ categoryCheckboxes.forEach((checkbox) => {
     } else {
       selectedCategories.delete(checkbox.value);
     }
-
-    checkbox.closest(".filter-button").classList.toggle("active", checkbox.checked);
     renderCourses();
   });
 });
@@ -197,6 +227,18 @@ categoryCheckboxes.forEach((checkbox) => {
 filterLogicSelect.addEventListener("change", () => {
   filterLogic = filterLogicSelect.value;
   renderCourses();
+});
+
+clearFiltersButton.addEventListener("click", () => {
+  categoryCheckboxes.forEach((checkbox) => {
+    checkbox.checked = false;
+  });
+  selectedCategories.clear();
+  filterLogicSelect.value = "or";
+  filterLogic = "or";
+  searchInput.value = "";
+  renderCourses();
+  searchInput.focus();
 });
 
 retryButton.addEventListener("click", loadCourses);
