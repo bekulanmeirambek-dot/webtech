@@ -23,3 +23,17 @@ ON CONFLICT (course_id, category) DO NOTHING;
 INSERT INTO course_categories (course_id, category)
 SELECT id, 'data' FROM courses WHERE name = 'Product Design Workshop'
 ON CONFLICT (course_id, category) DO NOTHING;
+
+-- Add one secondary category to each standard sample card.
+INSERT INTO course_categories (course_id, category)
+SELECT id, CASE name
+  WHEN 'Web Development' THEN 'design' WHEN 'Python Basics' THEN 'data'
+  WHEN 'UI/UX Design' THEN 'development' WHEN 'Java Fundamentals' THEN 'data'
+  WHEN 'Data Analytics' THEN 'development' WHEN 'Graphic Design' THEN 'development'
+  WHEN 'Frontend Advanced' THEN 'design' WHEN 'SQL for Beginners' THEN 'development'
+  WHEN 'Node.js and Express' THEN 'data' WHEN 'Machine Learning Basics' THEN 'development'
+  WHEN 'Product Design Workshop' THEN 'data' WHEN 'Git and GitHub Essentials' THEN 'data'
+END
+FROM courses
+WHERE name IN ('Web Development','Python Basics','UI/UX Design','Java Fundamentals','Data Analytics','Graphic Design','Frontend Advanced','SQL for Beginners','Node.js and Express','Machine Learning Basics','Product Design Workshop','Git and GitHub Essentials')
+ON CONFLICT (course_id, category) DO NOTHING;
