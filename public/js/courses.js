@@ -86,7 +86,7 @@ function renderCompareTable() {
 
   courses.forEach((course) => {
     const row = document.createElement("tr");
-    const values = [course.name, formatDuration(course.duration_months), course.level, `${course.price}`];
+    const values = [course.name, formatDuration(course.duration_months), course.level, "$" + course.price];
 
     values.forEach((value, index) => {
       const cell = document.createElement(index === 0 ? "th" : "td");
