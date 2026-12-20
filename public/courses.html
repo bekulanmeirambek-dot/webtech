@@ -58,15 +58,15 @@
 
           <fieldset class="mt-3 flex flex-wrap gap-3" id="category-filters">
             <legend class="sr-only">Choose course categories</legend>
-            <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-lime-400">
+            <label class="category-option inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-lime-400 has-[:checked]:border-lime-400 has-[:checked]:bg-lime-400/10">
               <input class="category-filter peer" type="checkbox" value="development">
               <span class="peer-checked:text-lime-400">Development</span>
             </label>
-            <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-lime-400">
+            <label class="category-option inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-lime-400 has-[:checked]:border-lime-400 has-[:checked]:bg-lime-400/10">
               <input class="category-filter peer" type="checkbox" value="design">
               <span class="peer-checked:text-lime-400">Design</span>
             </label>
-            <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-lime-400">
+            <label class="category-option inline-flex cursor-pointer items-center gap-2 rounded-full border border-neutral-700 px-4 py-2 text-sm hover:border-lime-400 has-[:checked]:border-lime-400 has-[:checked]:bg-lime-400/10">
               <input class="category-filter peer" type="checkbox" value="data">
               <span class="peer-checked:text-lime-400">Data</span>
             </label>
@@ -76,7 +76,7 @@
             <div class="flex items-center gap-3">
               <span class="text-sm text-gray-400">Match</span>
               <input type="hidden" id="filter-logic" value="or">
-              <div class="flex rounded-full border border-neutral-700 bg-neutral-900 p-1" role="group" aria-label="How to combine selected categories">
+              <div class="filter-mode-switch flex rounded-full border border-neutral-700 bg-neutral-900 p-1" role="group" aria-label="How to combine selected categories">
                 <button type="button" class="filter-mode-option rounded-full px-4 py-1 text-xs font-extrabold text-gray-400 aria-[pressed=true]:bg-lime-400 aria-[pressed=true]:text-black" data-filter-logic="or" aria-pressed="true">OR</button>
                 <button type="button" class="filter-mode-option rounded-full px-4 py-1 text-xs font-extrabold text-gray-400 aria-[pressed=true]:bg-lime-400 aria-[pressed=true]:text-black" data-filter-logic="and" aria-pressed="false">AND</button>
               </div>
