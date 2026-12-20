@@ -37,3 +37,10 @@ END
 FROM courses
 WHERE name IN ('Web Development','Python Basics','UI/UX Design','Java Fundamentals','Data Analytics','Graphic Design','Frontend Advanced','SQL for Beginners','Node.js and Express','Machine Learning Basics','Product Design Workshop','Git and GitHub Essentials')
 ON CONFLICT (course_id, category) DO NOTHING;
+
+
+-- Ensure at least one sample course is available at the Advanced level.
+UPDATE courses
+SET level = 'Advanced'
+WHERE name = 'Frontend Advanced'
+  AND level <> 'Advanced';
