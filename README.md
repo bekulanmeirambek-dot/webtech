@@ -4,7 +4,7 @@
 
 CodeStart is a website of an online school that teaches IT to complete beginners: web development, Python, UI/UX design, data and more. Visitors can browse the courses (search, filter by category, compare), read the answers to common questions, meet the mentors and send a question or an enrollment request with the contact form. The website is built with HTML, CSS and vanilla JavaScript and has a Node.js + Express server with a PostgreSQL database behind it: the course cards are loaded from the database, the contact form saves what visitors send, and a separate admin page shows the submissions and lets the school add and delete courses.
 
-**Admin page:** `http://localhost:3000/admin.html` (it is not in the public menu, no login is required).
+**Admin page:** `http://localhost:3000/admin.html` (it is not in the public menu. This academic demo does not include administrator authentication; do not expose it on a public production server.)
 
 ## 2. Team
 
