@@ -23,5 +23,14 @@ INSERT INTO courses (name, category, duration_months, level, price, description,
 -- Additional memberships let the same course match multiple selected categories.
 INSERT INTO course_categories (course_id, category) VALUES
   (1, 'design'),
+  (2, 'data'),
+  (3, 'development'),
+  (4, 'data'),
   (5, 'development'),
-  (11, 'data');
+  (6, 'development'),
+  (7, 'design'),
+  (8, 'development'),
+  (9, 'data'),
+  (10, 'development'),
+  (11, 'data'),
+  (12, 'data');
