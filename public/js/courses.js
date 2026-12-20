@@ -176,15 +176,15 @@ function applyCoursesTheme() {
   // Reapply category counter colors after theme changes. The loop above clears
   // inline styles, so counters must be styled again even when no filter runs.
   document.querySelectorAll(".category-count, .level-count").forEach((countElement) => {
-    countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
-    countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
-    countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
-    countElement.style.minWidth = "1.5rem";
-    countElement.style.textAlign = "center";
-    countElement.style.display = "inline-flex";
-    countElement.style.alignItems = "center";
-    countElement.style.justifyContent = "center";
-    countElement.style.opacity = "1";
+    countElement.style.setProperty("background-color", isLight ? "#dcebd3" : "#383838", "important");
+    countElement.style.setProperty("color", isLight ? "#285b20" : "#e5e5e5", "important");
+    countElement.style.setProperty("border", isLight ? "1px solid #b6c9aa" : "1px solid #505050", "important");
+    countElement.style.setProperty("min-width", "1.5rem");
+    countElement.style.setProperty("text-align", "center");
+    countElement.style.setProperty("display", "inline-flex");
+    countElement.style.setProperty("align-items", "center");
+    countElement.style.setProperty("justify-content", "center");
+    countElement.style.setProperty("opacity", "1");
   });
 }
 
@@ -248,7 +248,7 @@ function createCourseCard(course) {
   });
   const levelTag = document.createElement("span");
   levelTag.className = "rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-400";
-  levelTag.textContent = course.level;
+  levelTag.textContent = course.level || "Level not set";
   tags.append(levelTag);
 
   const description = document.createElement("p");
@@ -284,7 +284,7 @@ function courseMatchesCategories(course) {
       : selected.every((category) => courseCategories.includes(category));
     if (!matches) return false;
   }
-  return selectedLevels.size === 0 || selectedLevels.has(course.level);
+  return selectedLevels.size === 0 || [...selectedLevels].some((level) => String(level).toLowerCase() === String(course.level || "").toLowerCase());
 }
 
 function normalizeSearchText(value) {
@@ -317,9 +317,9 @@ function updateFilterInterface(matchingCount = courses.length) {
     if (countElement) {
       countElement.textContent = String(categoryCount);
       const isLight = document.body.classList.contains("light-theme");
-      countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
-      countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
-      countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
+      countElement.style.setProperty("background-color", isLight ? "#dcebd3" : "#383838", "important");
+      countElement.style.setProperty("color", isLight ? "#285b20" : "#e5e5e5", "important");
+      countElement.style.setProperty("border", isLight ? "1px solid #b6c9aa" : "1px solid #505050", "important");
       countElement.style.minWidth = "1.5rem";
       countElement.style.textAlign = "center";
     }
@@ -349,15 +349,15 @@ function updateFilterInterface(matchingCount = courses.length) {
       const matchesCategories = selectedCategories.size === 0 || (filterLogic === "or"
         ? [...selectedCategories].some((value) => categories.includes(value))
         : [...selectedCategories].every((value) => categories.includes(value)));
-      return course.level === checkbox.value && matchesCategories && (!searchTerm || text.includes(searchTerm));
+      return String(course.level || "").toLowerCase() === checkbox.value.toLowerCase() && matchesCategories && (!searchTerm || text.includes(searchTerm));
     }).length;
     const countElement = option?.querySelector(".level-count");
     if (countElement) {
       countElement.textContent = String(count);
       const isLight = document.body.classList.contains("light-theme");
-      countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
-      countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
-      countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
+      countElement.style.setProperty("background-color", isLight ? "#dcebd3" : "#383838", "important");
+      countElement.style.setProperty("color", isLight ? "#285b20" : "#e5e5e5", "important");
+      countElement.style.setProperty("border", isLight ? "1px solid #b6c9aa" : "1px solid #505050", "important");
     }
     checkbox.disabled = count === 0 && !checkbox.checked;
     option?.classList.toggle("opacity-40", count === 0 && !checkbox.checked);
