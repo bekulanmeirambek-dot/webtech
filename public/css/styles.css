@@ -222,7 +222,7 @@ button { cursor: pointer; }
   outline-offset: 2px;
 }
 .form-control:focus { outline: 2px solid var(--neon); border-color: var(--neon); }
-.filter-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.filter-buttons { border: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .filter-button {
   border: 1px solid var(--border);
   border-radius: 999px;
