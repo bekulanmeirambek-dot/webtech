@@ -98,15 +98,12 @@ function updateFilterInterface() {
 
   categoryCheckboxes.forEach((checkbox) => {
     const option = checkbox.closest(".category-option");
-    option.classList.toggle("is-selected", checkbox.checked);
   });
 
   clearFiltersButton.disabled = selectedCount === 0;
-  filterModeSwitch.dataset.value = filterLogic;
 
   filterLogicButtons.forEach((button) => {
     const isActive = button.dataset.filterLogic === filterLogic;
-    button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
 
@@ -192,7 +189,6 @@ function scrollToHashTarget() {
 
 function showStatus(text, isError) {
   courseStatus.hidden = false;
-  courseStatus.classList.toggle("is-error", isError);
   courseStatus.classList.toggle("border", isError);
   courseStatus.classList.toggle("border-red-400", isError);
   courseStatus.classList.toggle("text-red-400", isError);
