@@ -39,7 +39,7 @@
 
     <section class="container section-space" aria-labelledby="choose-course-heading">
       <h2 class="section-title" id="choose-course-heading">Choose your course</h2>
-      <form class="course-tools" role="search" aria-label="Search and filter courses" onsubmit="return false;">
+      <div class="course-tools" role="search" aria-label="Search and filter courses">
         <label class="search-label" for="course-search">Search courses</label>
         <input id="course-search" class="form-control" type="search" placeholder="Search by course name or description">
         <fieldset class="filter-buttons">
@@ -49,7 +49,7 @@
           <button type="button" class="filter-button" data-filter="design" aria-pressed="false">Design</button>
           <button type="button" class="filter-button" data-filter="data" aria-pressed="false">Data</button>
         </fieldset>
-      </form>
+      </div>
 
       <!-- Shows "Loading…" while the courses are fetched from the server, or an error message -->
       <div id="course-status" class="status-message" role="status" aria-live="polite">
@@ -58,7 +58,7 @@
       </div>
 
       <p id="course-count" class="result-count" role="status" aria-live="polite"></p>
-      <div id="course-list" class="card-grid" aria-label="Course results" aria-busy="true"></div>
+      <div id="course-list" class="card-grid" role="region" aria-label="Course results" aria-busy="true"></div>
       <p id="no-courses" class="empty-message" hidden>No courses match your search. Try another keyword or category.</p>
     </section>
 
