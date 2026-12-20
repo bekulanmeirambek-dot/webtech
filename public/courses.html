@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Explore beginner-friendly CodeStart IT courses and send us your question.">
   <title>Courses | CodeStart</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -15,163 +16,213 @@
   <script src="js/form.js" defer></script>
   <script src="js/faq.js" defer></script>
 </head>
+
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="index.html" class="brand">CodeStart</a>
+  <header class="site-header bg-black text-white">
+    <div class="container header-inner flex items-center justify-between gap-6">
+      <a href="index.html" class="brand text-2xl font-extrabold text-neon">CodeStart</a>
+
       <input type="checkbox" id="burger" class="menu-checkbox" aria-label="Toggle navigation menu" aria-controls="site-menu">
-      <label for="burger" class="burger-button" aria-hidden="true">☰</label>
-      <nav id="site-menu" class="site-menu" aria-label="Main navigation">
+      <label for="burger" class="burger-button text-3xl cursor-pointer" aria-hidden="true">☰</label>
+
+      <nav id="site-menu" class="site-menu flex items-center gap-6" aria-label="Main navigation">
         <a href="index.html" class="nav-link">Home</a>
         <a href="courses.html" class="nav-link active" aria-current="page">Courses</a>
       </nav>
-      <button type="button" class="theme-button" id="theme-toggle" aria-label="Switch color theme">☾ Theme</button>
+
+      <button type="button" class="theme-button rounded-lg px-3 py-2" id="theme-toggle" aria-label="Switch color theme">☾ Theme</button>
     </div>
   </header>
 
-  <main id="main-content">
-    <header class="page-intro">
-      <div class="container intro-inner">
-        <h1>Our courses</h1>
-        <p>Pick a course that fits your goals. All courses start from zero and include practice, homework and mentor support.</p>
+  <main id="main-content" class="flex-grow">
+    <section class="page-intro bg-black text-white">
+      <div class="container intro-inner mx-auto flex flex-col items-start gap-6 px-4 py-14 md:flex-row md:items-center">
+        <h1 class="w-full text-4xl font-bold text-neon md:w-1/2">Our courses</h1>
+        <p class="w-full text-gray-300 md:w-1/2">
+          Pick a course that fits your goals. All courses start from zero and include practice, homework and mentor support.
+        </p>
       </div>
-    </header>
+    </section>
 
-    <section class="container section-space" aria-labelledby="choose-course-heading">
-      <h2 class="section-title" id="choose-course-heading">Choose your course</h2>
-      <div class="course-tools" role="search" aria-label="Search and filter courses">
-        <label class="search-label" for="course-search">Search courses</label>
-        <input id="course-search" class="form-control" type="search" placeholder="Search by course name or description">
+    <section class="container section-space mx-auto px-4 py-16" aria-labelledby="choose-course-heading">
+      <h2 class="section-title mb-8 text-center text-4xl font-bold" id="choose-course-heading">Choose your course</h2>
 
-        <div class="category-filter-panel">
-          <div class="filter-topline">
-            <h3 class="filter-title">Categories</h3>
-            <button type="button" id="clear-filters" class="clear-filters" disabled>Clear</button>
+      <div class="course-tools mx-auto mb-6 max-w-3xl" role="search" aria-label="Search and filter courses">
+        <label class="search-label mb-2 block font-bold" for="course-search">Search courses</label>
+        <input id="course-search" class="form-control block w-full rounded-lg px-3 py-3" type="search" placeholder="Search by course name or description">
+
+        <div class="category-filter-panel mt-4">
+          <div class="filter-topline flex items-center justify-between gap-4">
+            <h3 class="filter-title text-base font-bold">Categories</h3>
+            <button type="button" id="clear-filters" class="clear-filters underline" disabled>Clear</button>
           </div>
 
-          <fieldset class="category-options" id="category-filters">
+          <fieldset class="category-options mt-3 flex flex-wrap gap-3" id="category-filters">
             <legend class="sr-only">Choose course categories</legend>
-            <label class="category-option">
+            <label class="category-option inline-flex items-center gap-2 rounded-full px-4 py-2">
               <input class="category-filter" type="checkbox" value="development">
               <span>Development</span>
             </label>
-            <label class="category-option">
+            <label class="category-option inline-flex items-center gap-2 rounded-full px-4 py-2">
               <input class="category-filter" type="checkbox" value="design">
               <span>Design</span>
             </label>
-            <label class="category-option">
+            <label class="category-option inline-flex items-center gap-2 rounded-full px-4 py-2">
               <input class="category-filter" type="checkbox" value="data">
               <span>Data</span>
             </label>
           </fieldset>
 
-          <div class="filter-bottom-row">
-            <div class="filter-logic-control">
-              <span class="filter-control-label">Match</span>
+          <div class="filter-bottom-row flex flex-wrap items-center gap-4">
+            <div class="filter-logic-control flex items-center gap-3">
+              <span class="filter-control-label text-sm">Match</span>
               <input type="hidden" id="filter-logic" value="or">
               <div class="filter-mode-switch" role="group" aria-label="How to combine selected categories">
                 <button type="button" class="filter-mode-option is-active" data-filter-logic="or" aria-pressed="true">OR</button>
                 <button type="button" class="filter-mode-option" data-filter-logic="and" aria-pressed="false">AND</button>
               </div>
             </div>
-            <p class="filter-hint" id="filter-summary" aria-live="polite">No categories selected · Showing all courses</p>
+            <p class="filter-hint text-sm" id="filter-summary" aria-live="polite">No categories selected · Showing all courses</p>
           </div>
-          <p class="filter-note">OR = at least one selected category · AND = all selected categories</p>
+          <p class="filter-note mt-2 text-xs">OR = at least one selected category · AND = all selected categories</p>
         </div>
       </div>
 
-      <!-- Shows "Loading…" while the courses are fetched from the server, or an error message -->
-      <div id="course-status" class="status-message" role="status" aria-live="polite">
+      <div id="course-status" class="status-message mx-auto max-w-3xl rounded-lg p-8 text-center" role="status" aria-live="polite">
         <p id="course-status-text">Loading courses…</p>
-        <button type="button" id="course-retry" class="btn" hidden>Try again</button>
+        <button type="button" id="course-retry" class="btn mt-4" hidden>Try again</button>
       </div>
 
-      <p id="course-count" class="result-count" role="status" aria-live="polite"></p>
-      <div id="course-list" class="card-grid" role="region" aria-label="Course results" aria-busy="true"></div>
-      <p id="no-courses" class="empty-message" hidden>No courses match your search. Try another keyword or category.</p>
+      <p id="course-count" class="result-count mb-5 text-center" role="status" aria-live="polite"></p>
+      <div id="course-list" class="card-grid grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" role="region" aria-label="Course results" aria-busy="true"></div>
+      <p id="no-courses" class="empty-message rounded-lg p-8 text-center" hidden>No courses match your search. Try another keyword or category.</p>
     </section>
 
-    <section class="container section-space" aria-labelledby="compare-heading">
-      <h2 class="section-title" id="compare-heading">Compare courses</h2>
-      <div class="table-scroll">
-        <table class="comparison-table">
+    <section class="container section-space mx-auto px-4 pb-16" aria-labelledby="compare-heading">
+      <h2 class="section-title mb-8 text-center text-3xl font-bold" id="compare-heading">Compare courses</h2>
+      <div class="table-scroll overflow-x-auto">
+        <table class="comparison-table w-full min-w-[500px] overflow-hidden rounded-lg text-left">
           <caption class="sr-only">Course comparison showing duration, level, and price.</caption>
-          <thead><tr><th scope="col">Course</th><th scope="col">Duration</th><th scope="col">Level</th><th scope="col">Price</th></tr></thead>
+          <thead>
+            <tr>
+              <th scope="col" class="p-4">Course</th>
+              <th scope="col" class="p-4">Duration</th>
+              <th scope="col" class="p-4">Level</th>
+              <th scope="col" class="p-4">Price</th>
+            </tr>
+          </thead>
           <tbody id="compare-body"></tbody>
         </table>
       </div>
     </section>
 
-    <section class="faq-section" aria-labelledby="faq-heading">
-      <div class="container narrow-container section-space">
-        <h2 class="section-title" id="faq-heading">Frequently asked questions</h2>
-        <article class="faq-item">
-          <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-1">Do I need experience? <span aria-hidden="true">+</span></button></h3>
-          <div class="faq-answer" id="faq-answer-1" hidden><p>No. All our courses start from zero.</p></div>
+    <section class="faq-section bg-black text-white" aria-labelledby="faq-heading">
+      <div class="container narrow-container mx-auto px-4 py-16">
+        <h2 class="section-title mb-8 text-center text-3xl font-bold" id="faq-heading">Frequently asked questions</h2>
+
+        <article class="faq-item mb-3 overflow-hidden rounded-lg">
+          <h3 class="m-0">
+            <button class="faq-question flex w-full items-center justify-between p-4 text-left font-bold" type="button" aria-expanded="false" aria-controls="faq-answer-1">
+              Do I need experience? <span aria-hidden="true">+</span>
+            </button>
+          </h3>
+          <div class="faq-answer px-4 pb-4" id="faq-answer-1" hidden><p>No. All our courses start from zero.</p></div>
         </article>
-        <article class="faq-item">
-          <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-2">Can I study while working? <span aria-hidden="true">+</span></button></h3>
-          <div class="faq-answer" id="faq-answer-2" hidden><p>Yes. Lessons are recorded and classes are in the evening.</p></div>
+
+        <article class="faq-item mb-3 overflow-hidden rounded-lg">
+          <h3 class="m-0">
+            <button class="faq-question flex w-full items-center justify-between p-4 text-left font-bold" type="button" aria-expanded="false" aria-controls="faq-answer-2">
+              Can I study while working? <span aria-hidden="true">+</span>
+            </button>
+          </h3>
+          <div class="faq-answer px-4 pb-4" id="faq-answer-2" hidden><p>Yes. Lessons are recorded and classes are in the evening.</p></div>
         </article>
-        <article class="faq-item">
-          <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-3">Is there a refund? <span aria-hidden="true">+</span></button></h3>
-          <div class="faq-answer" id="faq-answer-3" hidden><p>Yes, within the first 14 days.</p></div>
+
+        <article class="faq-item mb-3 overflow-hidden rounded-lg">
+          <h3 class="m-0">
+            <button class="faq-question flex w-full items-center justify-between p-4 text-left font-bold" type="button" aria-expanded="false" aria-controls="faq-answer-3">
+              Is there a refund? <span aria-hidden="true">+</span>
+            </button>
+          </h3>
+          <div class="faq-answer px-4 pb-4" id="faq-answer-3" hidden><p>Yes, within the first 14 days.</p></div>
         </article>
       </div>
     </section>
 
-    <section id="contact" class="container section-space" aria-labelledby="contact-heading">
-      <div class="contact-grid">
+    <section id="contact" class="container section-space mx-auto px-4 py-16" aria-labelledby="contact-heading">
+      <div class="contact-grid grid grid-cols-1 gap-10 md:grid-cols-2">
         <div>
-          <h2 class="section-title left-title" id="contact-heading">Contact us</h2>
+          <h2 class="section-title left-title mb-8 text-left text-3xl font-bold" id="contact-heading">Contact us</h2>
           <form id="contact-form" novalidate>
-            <div class="form-group">
-              <label for="name">Name</label>
-              <input id="name" name="name" type="text" class="form-control" autocomplete="name" maxlength="100" required>
-              <small class="field-error" id="name-error" aria-live="polite"></small>
+            <div class="form-group mb-4">
+              <label class="mb-2 block font-bold" for="name">Name</label>
+              <input id="name" name="name" type="text" class="form-control block w-full rounded-lg px-3 py-3" autocomplete="name" maxlength="100" required>
+              <small class="field-error block" id="name-error" aria-live="polite"></small>
             </div>
-            <div class="form-group">
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" class="form-control" autocomplete="email" maxlength="150" required>
-              <small class="field-error" id="email-error" aria-live="polite"></small>
+
+            <div class="form-group mb-4">
+              <label class="mb-2 block font-bold" for="email">Email</label>
+              <input id="email" name="email" type="email" class="form-control block w-full rounded-lg px-3 py-3" autocomplete="email" maxlength="150" required>
+              <small class="field-error block" id="email-error" aria-live="polite"></small>
             </div>
-            <div class="form-group">
-              <label for="course">Course of interest</label>
-              <select id="course" name="course" class="form-control" required>
+
+            <div class="form-group mb-4">
+              <label class="mb-2 block font-bold" for="course">Course of interest</label>
+              <select id="course" name="course" class="form-control block w-full rounded-lg px-3 py-3" required>
                 <option value="">Choose a course</option>
                 <option value="Other">Other</option>
               </select>
-              <small class="field-error" id="course-error" aria-live="polite"></small>
+              <small class="field-error block" id="course-error" aria-live="polite"></small>
             </div>
-            <div class="form-group">
-              <label for="message">Message</label>
-              <textarea id="message" name="message" rows="4" maxlength="300" class="form-control" required></textarea>
-              <div class="counter-row"><small id="message-count" aria-live="polite">0 / 300</small></div>
-              <small class="field-error" id="message-error" aria-live="polite"></small>
+
+            <div class="form-group mb-4">
+              <label class="mb-2 block font-bold" for="message">Message</label>
+              <textarea id="message" name="message" rows="4" maxlength="300" class="form-control block w-full rounded-lg px-3 py-3" required></textarea>
+              <div class="counter-row mt-1 flex justify-end"><small id="message-count" aria-live="polite">0 / 300</small></div>
+              <small class="field-error block" id="message-error" aria-live="polite"></small>
             </div>
+
             <button type="submit" class="btn" id="submit-button">Send message</button>
-            <p id="form-success" class="success-message" role="status" hidden>Thank you! Your message has been saved. We will contact you soon.</p>
-            <p id="form-error" class="form-error" role="alert" hidden></p>
+            <p id="form-success" class="success-message mt-4 font-bold" role="status" hidden>Thank you! Your message has been saved. We will contact you soon.</p>
+            <p id="form-error" class="form-error mt-4" role="alert" hidden></p>
           </form>
         </div>
-        <address class="contact-details" aria-labelledby="find-us-heading">
-          <h2 id="find-us-heading">Find us</h2>
-          <p>Oraza Zhandosova 55, Almaty</p>
-          <p><a href="mailto:amina.mustafa@narxoz.kz">amina.mustafa@narxoz.kz</a></p>
-          <p><a href="tel:+77051701886">+7 705 170 18 86</a></p>
-          <p>Mon–Fri, 9:00–18:00</p>
+
+        <address class="contact-details not-italic md:pt-12" aria-labelledby="find-us-heading">
+          <h2 class="mb-4 text-2xl font-bold" id="find-us-heading">Find us</h2>
+          <p class="mb-3">Oraza Zhandosova 55, Almaty</p>
+          <p class="mb-3"><a href="mailto:amina.mustafa@narxoz.kz" class="underline">amina.mustafa@narxoz.kz</a></p>
+          <p class="mb-3"><a href="tel:+77051701886" class="underline">+7 705 170 18 86</a></p>
+          <p class="mb-3">Mon–Fri, 9:00–18:00</p>
         </address>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <section aria-labelledby="footer-contacts-heading"><h2 id="footer-contacts-heading">Contacts</h2><p>amina.mustafa@narxoz.kz</p><p>+7 705 170 18 86</p><p>Oraza Zhandosova 55, Almaty</p></section>
-      <nav aria-label="Footer navigation"><h2>Pages</h2><a href="index.html">Home</a><a href="courses.html" aria-current="page">Courses</a></nav>
-      <nav aria-label="Social media"><h2>Social</h2><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">Telegram</a></nav>
+  <footer class="site-footer bg-black text-gray-300">
+    <div class="container footer-grid mx-auto grid grid-cols-1 gap-8 px-4 py-12 md:grid-cols-3">
+      <section aria-labelledby="footer-contacts-heading">
+        <h2 class="mb-3 text-lg font-bold text-neon" id="footer-contacts-heading">Contacts</h2>
+        <p>amina.mustafa@narxoz.kz</p>
+        <p>+7 705 170 18 86</p>
+        <p>Oraza Zhandosova 55, Almaty</p>
+      </section>
+
+      <nav aria-label="Footer navigation">
+        <h2 class="mb-3 text-lg font-bold text-neon">Pages</h2>
+        <a href="index.html" class="mb-1 block hover:text-white">Home</a>
+        <a href="courses.html" class="mb-1 block hover:text-white" aria-current="page">Courses</a>
+      </nav>
+
+      <nav aria-label="Social media">
+        <h2 class="mb-3 text-lg font-bold text-neon">Social</h2>
+        <a href="#" class="mb-1 block hover:text-white">Instagram</a>
+        <a href="#" class="mb-1 block hover:text-white">YouTube</a>
+        <a href="#" class="mb-1 block hover:text-white">Telegram</a>
+      </nav>
     </div>
-    <p class="copyright">© 2026 CodeStart. All rights reserved.</p>
+
+    <p class="copyright border-t border-gray-700 py-4 text-center text-sm">© 2026 CodeStart. All rights reserved.</p>
   </footer>
 </body>
 </html>
