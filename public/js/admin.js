@@ -216,6 +216,7 @@ addCourseForm.addEventListener("submit", async (event) => {
 
     showMessage(addMessage, `Course added: ${result.name}`, "success");
     addCourseForm.reset();
+    updateCategorySelectionStatus();
     await loadCourses();
   } catch (error) {
     showMessage(addMessage, error.message, "error");
