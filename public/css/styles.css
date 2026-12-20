@@ -296,8 +296,9 @@ button { cursor: pointer; }
 
 /* Admin page intro also switches to the light palette. */
 body.admin-page.light-theme .page-intro {
-  background: #edf0e7;
+  background: #ffffff;
   color: #171717;
+  border-bottom: 1px solid #d5dacd;
 }
 
 body.admin-page.light-theme .page-intro .intro-inner h1 {
