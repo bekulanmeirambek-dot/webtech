@@ -43,11 +43,12 @@ function createCourseCard(course) {
 
   const icon = createCourseThumb(course.category);
   const categoryColors = {
-    development: "from-blue-950 to-cyan-800 text-cyan-300",
-    design: "from-purple-950 to-pink-800 text-pink-300",
-    data: "from-amber-950 to-orange-800 text-amber-300"
+    development: "from-[#0d1f0d] to-[#24491a] text-[#b7ff00]",
+    design: "from-[#1d1030] to-[#46245f] text-[#e2b8ff]",
+    data: "from-[#0c1d2c] to-[#17496b] text-[#8fd3ff]"
   };
-  icon.className = `mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br ${categoryColors[course.category] || "from-neutral-800 to-neutral-700 text-gray-300"}`;
+  const category = String(course.category || "").trim().toLowerCase();
+  icon.className = `mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br ${categoryColors[category] || "from-[#1b1b1b] to-[#242424] text-[#b8b8b8]"}`;
   const courseIcon = icon.querySelector("svg");
   courseIcon.classList.add("h-14", "w-14", "fill-none", "stroke-current", "stroke-2");
 
