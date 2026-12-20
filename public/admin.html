@@ -87,13 +87,26 @@
               <p class="category-selection-status" id="category-selection-status" aria-live="polite">0 of 3 selected · Select at least 1</p>
             </fieldset>
             <div class="form-group">
-              <label for="course-level">Level</label>
-              <select id="course-level" class="form-control" required>
-                <option value="">Choose a level</option>
-                <option value="Beginner">Beginner</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Advanced">Advanced</option>
-              </select>
+              <fieldset class="form-group level-picker">
+              <legend>Level <span class="required-mark">Choose one</span></legend>
+              <div class="level-options" role="radiogroup" aria-label="Course level">
+                <label class="level-option">
+                  <input type="radio" name="course-level" value="Beginner" required>
+                  <span class="level-option-copy"><strong>Beginner</strong><small>For learners starting from the basics</small></span>
+                  <span class="level-option-mark" aria-hidden="true"></span>
+                </label>
+                <label class="level-option">
+                  <input type="radio" name="course-level" value="Intermediate" required>
+                  <span class="level-option-copy"><strong>Intermediate</strong><small>For learners with some experience</small></span>
+                  <span class="level-option-mark" aria-hidden="true"></span>
+                </label>
+                <label class="level-option">
+                  <input type="radio" name="course-level" value="Advanced" required>
+                  <span class="level-option-copy"><strong>Advanced</strong><small>For experienced learners</small></span>
+                  <span class="level-option-mark" aria-hidden="true"></span>
+                </label>
+              </div>
+            </fieldset>
             </div>
           </div>
           <div class="form-row">
