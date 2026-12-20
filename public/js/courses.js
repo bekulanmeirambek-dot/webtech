@@ -41,7 +41,10 @@ function createCourseCard(course) {
   article.classList.add("course-card", "flex", "w-full", "flex-col", "gap-3", "rounded-xl", "border", "border-neutral-700", "bg-neutral-900", "p-6", "shadow-lg", "md:w-[calc(50%-12px)]", "lg:w-[calc(33.333%-16px)]");
   article.id = `course-${course.id}`;
 
-  const icon = createCourseThumb(course.category);\n  icon.className = "mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br from-lime-950 to-green-900 text-lime-300";\n  const courseIcon = icon.querySelector("svg");\n  courseIcon.classList.add("h-14", "w-14", "fill-none", "stroke-current", "stroke-2");
+  const icon = createCourseThumb(course.category);
+  icon.className = "mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br from-lime-950 to-green-900 text-lime-300";
+  const courseIcon = icon.querySelector("svg");
+  courseIcon.classList.add("h-14", "w-14", "fill-none", "stroke-current", "stroke-2");
 
   const title = document.createElement("h3");
   title.textContent = course.name;
