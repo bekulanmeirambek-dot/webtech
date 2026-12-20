@@ -194,7 +194,33 @@ app.post("/api/courses", async (req, res) => {
   }
 });
 
-// ---------- Route 3: DELETE /api/courses/:id — delete a course (admin page) ----------
+// ---------- Route 3: PATCH /api/courses/:id — update a course level (admin page) ----------
+app.patch("/api/courses/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const level = cleanText(req.body?.level);
+
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(404).json({ error: "Course not found" });
+  }
+  if (!LEVELS.includes(level)) {
+    return res.status(400).json({ error: "Choose Beginner, Intermediate or Advanced" });
+  }
+
+  try {
+    const result = await pool.query(
+      "UPDATE courses SET level = $1 WHERE id = $2 RETURNING id, name, level",
+      [level, id]
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+    res.status(200).json(result.rows[0]);
+  } catch (error) {
+    sendServerError(res, error);
+  }
+});
+
+// ---------- Route 4: DELETE /api/courses/:id — delete a course (admin page) ----------
 app.delete("/api/courses/:id", async (req, res) => {
   const id = Number(req.params.id);
 
@@ -214,7 +240,7 @@ app.delete("/api/courses/:id", async (req, res) => {
   }
 });
 
-// ---------- Route 4: POST /api/applications — save the contact form ----------
+// ---------- Route 5: POST /api/applications — save the contact form ----------
 app.post("/api/applications", async (req, res) => {
   const { error, application } = validateApplication(req.body || {});
   if (error) {
@@ -234,7 +260,7 @@ app.post("/api/applications", async (req, res) => {
   }
 });
 
-// ---------- Route 5: GET /api/applications — all submissions (admin page) ----------
+// ---------- Route 6: GET /api/applications — all submissions (admin page) ----------
 app.get("/api/applications", async (req, res) => {
   try {
     const result = await pool.query(
