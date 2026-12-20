@@ -11,12 +11,14 @@ permissions:
 
 jobs:
   checks:
-    name: JavaScript and dependency checks
+    name: JavaScript, Semgrep and SonarQube checks
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -30,3 +32,18 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           find . -type f -name "*.js" -not -path "./node_modules/*" -print0 | xargs -0 -n1 node --check
+
+      - name: Run Semgrep security scan
+        run: pipx run --spec semgrep semgrep scan --config auto --error
+
+      - name: Run SonarQube analysis
+        if: ${{ secrets.SONAR_HOST_URL != '' && secrets.SONAR_TOKEN != '' && secrets.SONAR_PROJECT_KEY != '' }}
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
+            -Dsonar.sources=.
+            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/.git/**
