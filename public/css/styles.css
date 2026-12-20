@@ -156,6 +156,9 @@ button { cursor: pointer; }
 
 .section-space { padding-block: 64px; }
 .section-title { text-align: center; font-size: 2rem; line-height: 1.2; margin: 0 0 30px; }
+
+/* Give the courses section heading more visual emphasis. */
+#choose-course-heading { font-size: clamp(2.5rem, 4.5vw, 3rem); margin-bottom: 34px; }
 .left-title { text-align: left; }
 
 .card-grid {
