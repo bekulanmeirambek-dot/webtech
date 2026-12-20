@@ -162,8 +162,8 @@ function validateNewCourse(course) {
   if (course.name === "") {
     return "Please enter the course name.";
   }
-  if (!Array.isArray(course.categories) || course.categories.length < 2) {
-    return "Please select at least two categories.";
+  if (!Array.isArray(course.categories) || course.categories.length < 1) {
+    return "Please select at least one category.";
   }
   if (course.level === "") {
     return "Please choose a level.";
@@ -227,7 +227,7 @@ addCourseForm.addEventListener("submit", async (event) => {
 
 function updateCategorySelectionStatus() {
   const selectedCount = categoryCheckboxes.filter((checkbox) => checkbox.checked).length;
-  categorySelectionStatus.textContent = `${selectedCount} of 3 selected · ${selectedCount >= 2 ? "Ready to add" : `Select ${2 - selectedCount} more`}`;
+  categorySelectionStatus.textContent = `${selectedCount} of 3 selected · ${selectedCount >= 1 ? "Ready to add" : "Select at least 1"}`;
   categorySelectionStatus.classList.toggle("is-valid", selectedCount >= 2);
 }
 
