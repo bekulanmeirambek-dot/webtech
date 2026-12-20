@@ -67,15 +67,25 @@
             </div>
           </div>
           <div class="form-row">
-            <div class="form-group">
-              <label for="course-category">Category</label>
-              <select id="course-category" class="form-control" required>
-                <option value="">Choose a category</option>
-                <option value="development">Development</option>
-                <option value="design">Design</option>
-                <option value="data">Data</option>
-              </select>
-            </div>
+            <fieldset class="form-group category-picker" aria-describedby="category-help">
+              <legend>Categories <span class="required-mark">Required</span></legend>
+              <p id="category-help" class="category-help">Choose at least two categories for this course.</p>
+              <div class="category-checkboxes" id="course-categories">
+                <label class="category-choice">
+                  <input type="checkbox" name="course-category" value="development">
+                  <span class="category-choice-content"><span class="category-symbol">⌘</span><span><strong>Development</strong><small>Programming and software</small></span></span>
+                </label>
+                <label class="category-choice">
+                  <input type="checkbox" name="course-category" value="design">
+                  <span class="category-choice-content"><span class="category-symbol">✳</span><span><strong>Design</strong><small>UI, UX and visual design</small></span></span>
+                </label>
+                <label class="category-choice">
+                  <input type="checkbox" name="course-category" value="data">
+                  <span class="category-choice-content"><span class="category-symbol">▥</span><span><strong>Data</strong><small>Analytics and databases</small></span></span>
+                </label>
+              </div>
+              <p class="category-selection-status" id="category-selection-status" aria-live="polite">0 of 3 selected · Select at least 2</p>
+            </fieldset>
             <div class="form-group">
               <label for="course-level">Level</label>
               <select id="course-level" class="form-control" required>
@@ -113,7 +123,7 @@
         </div>
         <div class="table-scroll" id="courses-table-wrap" hidden>
           <table class="data-table">
-            <thead><tr><th>ID</th><th>Course</th><th>Category</th><th>Price</th><th>Action</th></tr></thead>
+            <thead><tr><th>ID</th><th>Course</th><th>Categories</th><th>Price</th><th>Action</th></tr></thead>
             <tbody id="courses-body"></tbody>
           </table>
         </div>
