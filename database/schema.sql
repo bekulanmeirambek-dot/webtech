@@ -12,6 +12,10 @@ CREATE TABLE courses (
   id              SERIAL       PRIMARY KEY,
   name            VARCHAR(100) NOT NULL,
   category        VARCHAR(30)  NOT NULL CHECK (category IN ('development', 'design', 'data')),
+  categories      VARCHAR(30)[] NOT NULL CHECK (
+    cardinality(categories) BETWEEN 2 AND 3
+    AND categories <@ ARRAY['development', 'design', 'data']::VARCHAR(30)[]
+  ),
   duration_months INTEGER      NOT NULL CHECK (duration_months BETWEEN 1 AND 36),
   level           VARCHAR(20)  NOT NULL CHECK (level IN ('Beginner', 'Intermediate', 'Advanced')),
   price           INTEGER      NOT NULL CHECK (price > 0),
