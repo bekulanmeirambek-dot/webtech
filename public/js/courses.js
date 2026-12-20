@@ -2,6 +2,7 @@
 const courseList = document.querySelector("#course-list");
 const searchInput = document.querySelector("#course-search");
 const categoryCheckboxes = document.querySelectorAll(".category-filter");
+const levelCheckboxes = document.querySelectorAll(".level-filter");
 const filterLogicInput = document.querySelector("#filter-logic");
 const filterLogicButtons = document.querySelectorAll(".filter-mode-option");
 const filterModeSwitch = document.querySelector(".filter-mode-switch");
@@ -54,6 +55,7 @@ if (backToTopButton) {
 
 let courses = [];
 let selectedCategories = new Set();
+let selectedLevels = new Set();
 let filterLogic = "or";
 
  
@@ -173,7 +175,7 @@ function applyCoursesTheme() {
 
   // Reapply category counter colors after theme changes. The loop above clears
   // inline styles, so counters must be styled again even when no filter runs.
-  document.querySelectorAll(".category-count").forEach((countElement) => {
+  document.querySelectorAll(".category-count, .level-count").forEach((countElement) => {
     countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
     countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
     countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
@@ -235,6 +237,20 @@ function createCourseCard(course) {
   details.classList.add("text-sm", "text-gray-400");
   details.textContent = `${formatDuration(course.duration_months)} · ${course.level} level`;
 
+  const tags = document.createElement("div");
+  tags.classList.add("flex", "flex-wrap", "gap-2");
+  const categoryLabels = { development: "Development", design: "Design", data: "Data" };
+  normalizeCategories(course.categories || course.category).forEach((item) => {
+    const tag = document.createElement("span");
+    tag.className = "rounded-full border border-lime-500/40 bg-lime-500/10 px-3 py-1 text-xs font-semibold text-lime-400";
+    tag.textContent = categoryLabels[item] || item;
+    tags.append(tag);
+  });
+  const levelTag = document.createElement("span");
+  levelTag.className = "rounded-full border border-sky-500/40 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-400";
+  levelTag.textContent = course.level;
+  tags.append(levelTag);
+
   const description = document.createElement("p");
   description.textContent = course.description;
 
@@ -254,24 +270,21 @@ function createCourseCard(course) {
   });
 
   footer.append(price, enrollLink);
-  article.append(icon, title, details, description, footer);
+  article.append(icon, title, details, tags, description, footer);
 
   return article;
 }
 
 function courseMatchesCategories(course) {
-  if (selectedCategories.size === 0) {
-    return true;
-  }
-
-  const courseCategories = normalizeCategories(course.category);
+  const courseCategories = normalizeCategories(course.categories || course.category);
   const selected = [...selectedCategories];
-
-  if (filterLogic === "or") {
-    return selected.some((category) => courseCategories.includes(category));
+  if (selected.length > 0) {
+    const matches = filterLogic === "or"
+      ? selected.some((category) => courseCategories.includes(category))
+      : selected.every((category) => courseCategories.includes(category));
+    if (!matches) return false;
   }
-
-  return selected.every((category) => courseCategories.includes(category));
+  return selectedLevels.size === 0 || selectedLevels.has(course.level);
 }
 
 function normalizeSearchText(value) {
@@ -295,9 +308,9 @@ function updateFilterInterface(matchingCount = courses.length) {
     const categoryCount = courses.filter((course) => {
       const text = normalizeSearchText([
         course.name, course.description, course.level,
-        ...normalizeCategories(course.category)
+        ...normalizeCategories(course.categories || course.category)
       ].join(" "));
-      return normalizeCategories(course.category).includes(category) &&
+      return normalizeCategories(course.categories || course.category).includes(category) &&
         (!searchTerm || text.includes(searchTerm));
     }).length;
 
@@ -317,7 +330,7 @@ function updateFilterInterface(matchingCount = courses.length) {
     option?.setAttribute("aria-label", `${categoryNames[category] || category}: ${categoryCount} matching courses`);
   });
 
-  clearFiltersButton.disabled = selectedCount === 0 && searchInput.value.trim() === "";
+  clearFiltersButton.disabled = selectedCount === 0 && selectedLevels.size === 0 && searchInput.value.trim() === "";
 
   filterLogicButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.filterLogic === filterLogic));
@@ -328,12 +341,33 @@ function updateFilterInterface(matchingCount = courses.length) {
     indicator.style.transform = filterLogic === "and" ? "translateX(100%)" : "translateX(0)";
   }
 
+  levelCheckboxes.forEach((checkbox) => {
+    const option = checkbox.closest(".level-option");
+    const count = courses.filter((course) => {
+      const text = normalizeSearchText([course.name, course.description, course.level, ...normalizeCategories(course.categories || course.category)].join(" "));
+      const categories = normalizeCategories(course.categories || course.category);
+      const matchesCategories = selectedCategories.size === 0 || (filterLogic === "or"
+        ? [...selectedCategories].some((value) => categories.includes(value))
+        : [...selectedCategories].every((value) => categories.includes(value)));
+      return course.level === checkbox.value && matchesCategories && (!searchTerm || text.includes(searchTerm));
+    }).length;
+    const countElement = option?.querySelector(".level-count");
+    if (countElement) {
+      countElement.textContent = String(count);
+      const isLight = document.body.classList.contains("light-theme");
+      countElement.style.backgroundColor = isLight ? "#dcebd3" : "#383838";
+      countElement.style.color = isLight ? "#285b20" : "#e5e5e5";
+      countElement.style.border = isLight ? "1px solid #b6c9aa" : "1px solid #505050";
+    }
+    checkbox.disabled = count === 0 && !checkbox.checked;
+    option?.classList.toggle("opacity-40", count === 0 && !checkbox.checked);
+  });
+
   const names = [...selectedCategories].map((category) => categoryNames[category] || category);
-  const categoryLabel = selectedCount
-    ? `${selectedCount} selected (${filterLogic.toUpperCase()}): ${names.join(", ")}`
-    : "All categories";
+  const categoryLabel = selectedCount ? `${selectedCount} selected (${filterLogic.toUpperCase()}): ${names.join(", ")}` : "All categories";
+  const levelLabel = selectedLevels.size ? " · Levels: " + [...selectedLevels].join(", ") : "";
   const searchLabel = searchTerm ? ` · Search: "${searchInput.value.trim()}"` : "";
-  filterSummary.textContent = `${categoryLabel}${searchLabel} · ${matchingCount} courses found`;
+  filterSummary.textContent = `${categoryLabel}${levelLabel}${searchLabel} · ${matchingCount} courses found`;
 }
 
 function renderCourses() {
@@ -472,11 +506,21 @@ clearFiltersButton.addEventListener("click", () => {
     checkbox.checked = false;
   });
   selectedCategories.clear();
+  levelCheckboxes.forEach((checkbox) => { checkbox.checked = false; });
+  selectedLevels.clear();
   filterLogicInput.value = "or";
   filterLogic = "or";
   searchInput.value = "";
   renderCourses();
   searchInput.focus();
+});
+
+levelCheckboxes.forEach((checkbox) => {
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) selectedLevels.add(checkbox.value);
+    else selectedLevels.delete(checkbox.value);
+    renderCourses();
+  });
 });
 
 retryButton.addEventListener("click", loadCourses);
