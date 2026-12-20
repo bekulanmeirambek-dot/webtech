@@ -47,6 +47,7 @@ function createCourseCard(course) {
   courseIcon.classList.add("h-14", "w-14", "fill-none", "stroke-current", "stroke-2");
 
   const title = document.createElement("h3");
+  title.classList.add("text-xl", "font-bold");
   title.textContent = course.name;
 
   const details = document.createElement("p");
@@ -158,6 +159,8 @@ function renderCompareTable() {
       const cell = document.createElement(index === 0 ? "th" : "td");
       if (index === 0) cell.scope = "row";
       cell.textContent = value;
+      cell.classList.add("border-b", "border-neutral-800", "p-4", "align-top");
+      if (index === 0) cell.classList.add("font-bold", "text-lime-400");
       row.append(cell);
     });
 
@@ -190,6 +193,9 @@ function scrollToHashTarget() {
 function showStatus(text, isError) {
   courseStatus.hidden = false;
   courseStatus.classList.toggle("is-error", isError);
+  courseStatus.classList.toggle("border", isError);
+  courseStatus.classList.toggle("border-red-400", isError);
+  courseStatus.classList.toggle("text-red-400", isError);
   courseStatusText.textContent = text;
   retryButton.hidden = !isError;
 }
