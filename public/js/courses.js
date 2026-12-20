@@ -1,8 +1,8 @@
-// R3: Loads the courses from the server (PostgreSQL) with fetch and async/await,
-// shows them as cards and filters them by search text and category.
+// R3: Loads courses from PostgreSQL and filters them by search text and categories.
 const courseList = document.querySelector("#course-list");
 const searchInput = document.querySelector("#course-search");
-const filterButtons = document.querySelectorAll(".filter-button");
+const categoryCheckboxes = document.querySelectorAll(".category-filter");
+const filterLogicSelect = document.querySelector("#filter-logic");
 const noCoursesMessage = document.querySelector("#no-courses");
 const courseCount = document.querySelector("#course-count");
 const courseStatus = document.querySelector("#course-status");
@@ -12,7 +12,8 @@ const compareBody = document.querySelector("#compare-body");
 const courseSelect = document.querySelector("#course");
 
 let courses = [];
-let selectedCategory = "all";
+let selectedCategories = new Set();
+let filterLogic = "or";
 
 function formatDuration(months) {
   return months === 1 ? "1 month" : `${months} months`;
@@ -42,7 +43,6 @@ function createCourseCard(course) {
   price.classList.add("course-price");
   price.textContent = `$${course.price}`;
 
-  // "Enroll" jumps to the contact form and chooses this course in it
   const enrollLink = document.createElement("a");
   enrollLink.classList.add("btn", "small-btn");
   enrollLink.href = "#contact";
@@ -57,11 +57,32 @@ function createCourseCard(course) {
   return article;
 }
 
+function courseMatchesCategories(course) {
+  if (selectedCategories.size === 0) {
+    return true;
+  }
+
+  // Supports a single category string now and an array of categories in the future.
+  const courseCategories = Array.isArray(course.category)
+    ? course.category
+    : [course.category];
+
+  if (filterLogic === "or") {
+    return [...selectedCategories].some((category) =>
+      courseCategories.includes(category)
+    );
+  }
+
+  return [...selectedCategories].every((category) =>
+    courseCategories.includes(category)
+  );
+}
+
 function renderCourses() {
   const searchTerm = searchInput.value.trim().toLowerCase();
 
   const matchingCourses = courses.filter((course) => {
-    const matchesCategory = selectedCategory === "all" || course.category === selectedCategory;
+    const matchesCategory = courseMatchesCategories(course);
     const searchableText = `${course.name} ${course.description} ${course.level}`.toLowerCase();
     const matchesSearch = searchableText.includes(searchTerm);
     return matchesCategory && matchesSearch;
@@ -75,18 +96,18 @@ function renderCourses() {
 
   noCoursesMessage.textContent = courses.length === 0
     ? "No courses have been added yet."
-    : "No courses match your search. Try another keyword or category.";
+    : "No courses match your search. Try another keyword, category, or filter logic.";
   noCoursesMessage.hidden = matchingCourses.length !== 0;
   courseCount.textContent = `Showing ${matchingCourses.length} of ${courses.length} courses`;
 }
 
-// The "Compare courses" table uses the same data as the cards.
+// The comparison table uses the same data as the course cards.
 function renderCompareTable() {
   compareBody.replaceChildren();
 
   courses.forEach((course) => {
     const row = document.createElement("tr");
-    const values = [course.name, formatDuration(course.duration_months), course.level, "$" + course.price];
+    const values = [course.name, formatDuration(course.duration_months), course.level, `$${course.price}`];
 
     values.forEach((value, index) => {
       const cell = document.createElement(index === 0 ? "th" : "td");
@@ -113,7 +134,7 @@ function fillCourseSelect() {
   });
 }
 
-// The cards appear after the data arrives, so links like courses.html#course-2 need one more jump.
+// Cards appear after the data arrives, so links like courses.html#course-2 need one more jump.
 function scrollToHashTarget() {
   if (!window.location.hash) {
     return;
@@ -160,18 +181,22 @@ async function loadCourses() {
 
 searchInput.addEventListener("input", renderCourses);
 
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    selectedCategory = button.dataset.filter;
+categoryCheckboxes.forEach((checkbox) => {
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) {
+      selectedCategories.add(checkbox.value);
+    } else {
+      selectedCategories.delete(checkbox.value);
+    }
 
-    filterButtons.forEach((filterButton) => {
-      const isActive = filterButton === button;
-      filterButton.classList.toggle("active", isActive);
-      filterButton.setAttribute("aria-pressed", String(isActive));
-    });
-
+    checkbox.closest(".filter-button").classList.toggle("active", checkbox.checked);
     renderCourses();
   });
+});
+
+filterLogicSelect.addEventListener("change", () => {
+  filterLogic = filterLogicSelect.value;
+  renderCourses();
 });
 
 retryButton.addEventListener("click", loadCourses);
