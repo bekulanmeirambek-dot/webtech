@@ -185,7 +185,7 @@ app.delete("/api/courses/:id", async (req, res) => {
   }
 });
 
-// ---------- Route 5: POST /api/applications — save the contact form ----------
+// ---------- Route 4: POST /api/applications — save the contact form ----------
 app.post("/api/applications", async (req, res) => {
   const { error, application } = validateApplication(req.body || {});
   if (error) {
@@ -205,7 +205,7 @@ app.post("/api/applications", async (req, res) => {
   }
 });
 
-// ---------- Route 6: GET /api/applications — all submissions (admin page) ----------
+// ---------- Route 5: GET /api/applications — all submissions (admin page) ----------
 app.get("/api/applications", async (req, res) => {
   try {
     const result = await pool.query(
