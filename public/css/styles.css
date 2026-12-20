@@ -294,6 +294,20 @@ button { cursor: pointer; }
 .admin-message.is-error { color: var(--error); }
 .admin-message.is-success { color: var(--success); }
 
+/* Admin page intro also switches to the light palette. */
+body.admin-page.light-theme .page-intro {
+  background: #edf0e7;
+  color: #171717;
+}
+
+body.admin-page.light-theme .page-intro .intro-inner h1 {
+  color: #326500;
+}
+
+body.admin-page.light-theme .page-intro .intro-inner p {
+  color: #555b50;
+}
+
 /* Admin page: improve contrast and controls in light mode. */
 body.light-theme .admin-panel {
   background: #ffffff;
