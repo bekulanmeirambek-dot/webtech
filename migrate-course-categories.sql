@@ -47,4 +47,4 @@ ON CONFLICT (course_id, category) DO NOTHING;
 UPDATE courses
 SET level = 'Advanced'
 WHERE name = 'Node.js and Express'
-  AND level <> 'Advanced';
+  AND level IS DISTINCT FROM 'Advanced';
