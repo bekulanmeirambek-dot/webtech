@@ -28,7 +28,7 @@ if (backToTopButton) {
 
     const startPosition = window.scrollY;
     const distance = -startPosition;
-    const duration = 1000;
+    const duration = 850;
     let startTime = null;
 
     function animateScroll(timestamp) {
