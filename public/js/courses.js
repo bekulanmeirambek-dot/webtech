@@ -263,6 +263,11 @@ function updateFilterInterface() {
     button.setAttribute("aria-pressed", String(isActive));
   });
 
+  const filterModeIndicator = document.querySelector(".filter-mode-indicator");
+  if (filterModeIndicator) {
+    filterModeIndicator.classList.toggle("translate-x-full", filterLogic === "and");
+  }
+
   if (selectedCount === 0) {
     filterSummary.textContent = "No categories selected · Showing all courses";
   } else {
