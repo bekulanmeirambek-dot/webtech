@@ -59,8 +59,8 @@ function validateCourse(body) {
   if (name.length > 100) {
     return { error: "Course name must be 100 characters or fewer" };
   }
-  if (categories.length < 2 || categories.some((value) => !CATEGORIES.includes(value))) {
-    return { error: "Choose at least two valid categories: development, design and data" };
+  if (categories.length < 1 || categories.some((value) => !CATEGORIES.includes(value))) {
+    return { error: "Choose at least one valid category: development, design or data" };
   }
   if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 36) {
     return { error: "Duration must be a whole number of months from 1 to 36" };
