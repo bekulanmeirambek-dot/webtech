@@ -42,7 +42,12 @@ function createCourseCard(course) {
   article.id = `course-${course.id}`;
 
   const icon = createCourseThumb(course.category);
-  icon.className = "mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br from-lime-950 to-green-900 text-lime-300";
+  const categoryColors = {
+    development: "from-blue-950 to-cyan-800 text-cyan-300",
+    design: "from-purple-950 to-pink-800 text-pink-300",
+    data: "from-amber-950 to-orange-800 text-amber-300"
+  };
+  icon.className = `mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br ${categoryColors[course.category] || "from-neutral-800 to-neutral-700 text-gray-300"}`;
   const courseIcon = icon.querySelector("svg");
   courseIcon.classList.add("h-14", "w-14", "fill-none", "stroke-current", "stroke-2");
 
