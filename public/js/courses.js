@@ -377,7 +377,7 @@ function renderCourses() {
     const matchesCategory = courseMatchesCategories(course);
     const searchableText = normalizeSearchText([
       course.name, course.description, course.level,
-      ...normalizeCategories(course.category)
+      ...normalizeCategories(course.categories || course.category)
     ].join(" "));
     return matchesCategory && searchableText.includes(searchTerm);
   });
