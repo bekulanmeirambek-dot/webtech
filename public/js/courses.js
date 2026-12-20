@@ -265,7 +265,7 @@ function updateFilterInterface() {
 
   const filterModeIndicator = document.querySelector(".filter-mode-indicator");
   if (filterModeIndicator) {
-    filterModeIndicator.classList.toggle("translate-x-full", filterLogic === "and");
+    filterModeIndicator.style.transform = filterLogic === "and" ? "translateX(100%)" : "translateX(0)";
   }
 
   if (selectedCount === 0) {
