@@ -96,11 +96,17 @@ function applyCoursesTheme() {
       }
     }
 
-    // Outline the complete course heading and filter controls in light mode.
+    // Give the complete course heading and filter controls a matching panel in both themes.
     if (element.id === "course-filter-panel") {
-      element.style.backgroundColor = "#ffffff";
-      element.style.borderColor = "#cbd8bf";
-      element.style.boxShadow = "0 4px 18px rgba(40, 91, 32, 0.07)";
+      if (isLight) {
+        element.style.backgroundColor = "#ffffff";
+        element.style.borderColor = "#cbd8bf";
+        element.style.boxShadow = "0 4px 18px rgba(40, 91, 32, 0.07)";
+      } else {
+        element.style.backgroundColor = "#151515";
+        element.style.borderColor = "#383838";
+        element.style.boxShadow = "0 4px 18px rgba(0, 0, 0, 0.18)";
+      }
     }
 
     // Give the theme toggle a softer, more polished appearance in light mode.
