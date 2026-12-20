@@ -14,7 +14,7 @@ INSERT INTO courses (name, category, duration_months, level, price, description,
   ('Graphic Design',           'design',      3, 'Beginner',     220, 'Explore visual communication, colour, composition and branding.', '🖌️'),
   ('Frontend Advanced',        'development', 3, 'Advanced',     320, 'Improve your JavaScript skills and build interactive interfaces.', '🧩'),
   ('SQL for Beginners',        'data',        2, 'Beginner',     180, 'Learn how to create tables, retrieve information and use SQL queries.', '🗄️'),
-  ('Node.js and Express',      'development', 4, 'Intermediate', 340, 'Build servers and REST APIs with Node.js, Express and PostgreSQL.', '⚙️'),
+  ('Node.js and Express',      'development', 4, 'Advanced', 340, 'Build servers and REST APIs with Node.js, Express and PostgreSQL.', '⚙️'),
   ('Machine Learning Basics',  'data',        5, 'Intermediate', 360, 'Prepare data and train your first prediction models with Python.', '🤖'),
   ('Product Design Workshop',  'design',      3, 'Intermediate', 300, 'Take a small project from user interviews to a finished prototype.', '📐'),
   ('Git and GitHub Essentials','development', 1, 'Beginner',      90, 'Save your work with Git, collaborate on GitHub and publish your site.', '🔀');
