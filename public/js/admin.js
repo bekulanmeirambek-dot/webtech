@@ -63,14 +63,18 @@ async function loadApplications() {
   try {
     const response = await fetch("/api/applications");
 
+    const result = await response.json().catch(() => null);
     if (!response.ok) {
-      throw new Error(`The server answered with status ${response.status}`);
+      throw new Error(result?.error || `The server answered with status ${response.status}`);
+    }
+    if (!Array.isArray(result)) {
+      throw new Error("The server returned an invalid submissions response.");
     }
 
-    renderApplications(await response.json());
+    renderApplications(result);
   } catch (error) {
     applicationsWrap.hidden = true;
-    applicationsStatus.textContent = "Could not load the submissions. Please check that the server is running.";
+    applicationsStatus.textContent = `Could not load submissions: ${error.message}`;
   }
 }
 
@@ -145,14 +149,20 @@ async function loadCourses() {
   try {
     const response = await fetch("/api/courses");
 
+    const result = await response.json().catch(() => null);
     if (!response.ok) {
-      throw new Error(`The server answered with status ${response.status}`);
+      throw new Error(result?.error || `The server answered with status ${response.status}`);
+    }
+    if (!Array.isArray(result)) {
+      throw new Error("The server returned an invalid courses response.");
     }
 
-    renderCourses(await response.json());
+    renderCourses(result);
+    return true;
   } catch (error) {
     coursesWrap.hidden = true;
-    coursesStatus.textContent = "Could not load the courses. Please check that the server is running.";
+    coursesStatus.textContent = `Could not load courses: ${error.message}`;
+    return false;
   }
 }
 
@@ -162,8 +172,14 @@ function validateNewCourse(course) {
   if (course.name === "") {
     return "Please enter the course name.";
   }
-  if (!Array.isArray(course.categories) || course.categories.length < 2) {
-    return "Please select at least two categories.";
+  if (course.name.length > 100) {
+    return "Course name must be 100 characters or fewer.";
+  }
+  if (!Array.isArray(course.categories) || course.categories.length < 2 || course.categories.length > 3) {
+    return "Please select two or three categories.";
+  }
+  if (course.categories.some((category) => !Object.hasOwn(categoryLabels, category))) {
+    return "Please select valid categories.";
   }
   if (course.level === "") {
     return "Please choose a level.";
@@ -171,11 +187,14 @@ function validateNewCourse(course) {
   if (!Number.isInteger(course.duration_months) || course.duration_months < 1 || course.duration_months > 36) {
     return "Duration must be a whole number of months from 1 to 36.";
   }
-  if (!Number.isInteger(course.price) || course.price < 1) {
-    return "Price must be a whole number greater than 0.";
+  if (!Number.isInteger(course.price) || course.price < 1 || course.price > 100000) {
+    return "Price must be a whole number from 1 to 100000.";
   }
-  if (course.description.length < 10) {
-    return "Description must contain at least 10 characters.";
+  if (course.description.length < 10 || course.description.length > 300) {
+    return "Description must contain between 10 and 300 characters.";
+  }
+  if ([...course.icon].length > 10) {
+    return "Icon must be 10 characters or fewer.";
   }
   return "";
 }
@@ -214,10 +233,20 @@ addCourseForm.addEventListener("submit", async (event) => {
       throw new Error(result.error || "The course could not be saved.");
     }
 
-    showMessage(addMessage, `Course added: ${result.name}`, "success");
+    if (!result || !Number.isInteger(result.id) || !result.name) {
+      throw new Error("The server did not confirm that the course was saved. Refresh the course list before trying again.");
+    }
+
     addCourseForm.reset();
     updateCategorySelectionStatus();
-    await loadCourses();
+    const refreshed = await loadCourses();
+    showMessage(
+      addMessage,
+      refreshed
+        ? `Course added successfully: ${result.name}`
+        : `Course saved: ${result.name}. The list could not refresh; use the course refresh button or reload this page.`,
+      refreshed ? "success" : "error"
+    );
   } catch (error) {
     showMessage(addMessage, error.message, "error");
   } finally {
