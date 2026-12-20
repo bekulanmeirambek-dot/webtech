@@ -541,3 +541,40 @@ button { cursor: pointer; }
     transition: none;
   }
 }
+
+
+/* Shared back-to-top control */
+html {
+  scroll-behavior: smooth;
+}
+
+.back-to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 50;
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #b7ff00;
+  color: #000;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 25%);
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.back-to-top:hover {
+  background: #a4e600;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .back-to-top { transition: none; }
+}
