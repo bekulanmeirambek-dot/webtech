@@ -27,8 +27,10 @@ function applyCoursesTheme() {
   document.querySelectorAll("body, body *").forEach((element) => {
     // Clear only the inline overrides added by this function.
     element.style.removeProperty("background-color");
+    element.style.removeProperty("background-image");
     element.style.removeProperty("color");
     element.style.removeProperty("border-color");
+    element.style.removeProperty("box-shadow");
 
     if (!isLight) return;
 
@@ -75,6 +77,31 @@ function applyCoursesTheme() {
     if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) {
       element.style.backgroundColor = "#ffffff";
       element.style.color = "#171717";
+    }
+
+    // Softer category gradients for the light theme.
+    if (classes.contains("bg-gradient-to-br")) {
+      if (classes.contains("from-[#0d1f0d]")) {
+        element.style.backgroundImage = "linear-gradient(135deg, #e2f5d8, #b9e5a7)";
+        element.style.color = "#285b20";
+      } else if (classes.contains("from-[#1d1030]")) {
+        element.style.backgroundImage = "linear-gradient(135deg, #f0e5ff, #d9c2f4)";
+        element.style.color = "#59377d";
+      } else if (classes.contains("from-[#0c1d2c]")) {
+        element.style.backgroundImage = "linear-gradient(135deg, #e0f2ff, #b9dcf5)";
+        element.style.color = "#245579";
+      } else {
+        element.style.backgroundImage = "linear-gradient(135deg, #eeeeea, #d9ddd3)";
+        element.style.color = "#454a40";
+      }
+    }
+
+    // Give the theme toggle a softer, more polished appearance in light mode.
+    if (element.id === "theme-toggle") {
+      element.style.backgroundColor = "#e8f3dc";
+      element.style.color = "#285b20";
+      element.style.borderColor = "#9abb83";
+      element.style.boxShadow = "0 1px 3px rgba(40, 91, 32, 0.12)";
     }
 
     // Selected filter mode uses a bright lime background, so keep its text dark.
