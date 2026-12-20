@@ -44,64 +44,39 @@
         <input id="course-search" class="form-control" type="search" placeholder="Search by course name or description">
 
         <div class="category-filter-panel">
-          <div class="filter-heading-row">
-            <div>
-              <p class="filter-eyebrow">REFINE YOUR RESULTS</p>
-              <h3 class="filter-title">Browse by category</h3>
-              <p class="filter-description">Choose one or more areas you want to explore.</p>
-            </div>
-            <button type="button" id="clear-filters" class="clear-filters" disabled>Clear all</button>
+          <div class="filter-topline">
+            <h3 class="filter-title">Categories</h3>
+            <button type="button" id="clear-filters" class="clear-filters" disabled>Clear</button>
           </div>
 
           <fieldset class="category-options" id="category-filters">
             <legend class="sr-only">Choose course categories</legend>
             <label class="category-option">
               <input class="category-filter" type="checkbox" value="development">
-              <span class="category-option-icon" aria-hidden="true">⌘</span>
-              <span class="category-option-copy">
-                <strong>Development</strong>
-                <small>Build apps and websites</small>
-              </span>
-              <span class="category-option-check" aria-hidden="true">✓</span>
+              <span>Development</span>
             </label>
             <label class="category-option">
               <input class="category-filter" type="checkbox" value="design">
-              <span class="category-option-icon" aria-hidden="true">✳</span>
-              <span class="category-option-copy">
-                <strong>Design</strong>
-                <small>Create digital experiences</small>
-              </span>
-              <span class="category-option-check" aria-hidden="true">✓</span>
+              <span>Design</span>
             </label>
             <label class="category-option">
               <input class="category-filter" type="checkbox" value="data">
-              <span class="category-option-icon" aria-hidden="true">▥</span>
-              <span class="category-option-copy">
-                <strong>Data</strong>
-                <small>Work with data and insights</small>
-              </span>
-              <span class="category-option-check" aria-hidden="true">✓</span>
+              <span>Data</span>
             </label>
           </fieldset>
 
           <div class="filter-bottom-row">
             <div class="filter-logic-control">
-              <span class="filter-control-label">MATCHING RULE</span>
+              <span class="filter-control-label">Match</span>
               <input type="hidden" id="filter-logic" value="or">
               <div class="filter-mode-switch" role="group" aria-label="How to combine selected categories">
-                <button type="button" class="filter-mode-option is-active" data-filter-logic="or" aria-pressed="true">
-                  <span class="filter-mode-name">OR</span>
-                  <span class="filter-mode-description">Any category</span>
-                </button>
-                <button type="button" class="filter-mode-option" data-filter-logic="and" aria-pressed="false">
-                  <span class="filter-mode-name">AND</span>
-                  <span class="filter-mode-description">Every category</span>
-                </button>
+                <button type="button" class="filter-mode-option is-active" data-filter-logic="or" aria-pressed="true">OR</button>
+                <button type="button" class="filter-mode-option" data-filter-logic="and" aria-pressed="false">AND</button>
               </div>
             </div>
             <p class="filter-hint" id="filter-summary" aria-live="polite">No categories selected · Showing all courses</p>
           </div>
-          <p class="filter-note"><strong>OR</strong> shows courses from at least one selected category. <strong>AND</strong> shows courses that match all selected categories.</p>
+          <p class="filter-note">OR = at least one selected category · AND = all selected categories</p>
         </div>
       </div>
 
