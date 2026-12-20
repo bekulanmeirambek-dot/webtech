@@ -25,10 +25,10 @@ INSERT INTO course_categories (course_id, category)
 SELECT id, CASE name
   WHEN 'Web Development' THEN 'design'
   WHEN 'Python Basics' THEN 'data'
-  WHEN 'UI/UX Design' THEN 'data'
+  WHEN 'UI/UX Design' THEN 'development'
   WHEN 'Java Fundamentals' THEN 'data'
   WHEN 'Data Analytics' THEN 'design'
-  WHEN 'Graphic Design' THEN 'data'
+  WHEN 'Graphic Design' THEN 'development'
   WHEN 'Frontend Advanced' THEN 'design'
   WHEN 'SQL for Beginners' THEN 'design'
   WHEN 'Node.js and Express' THEN 'data'
