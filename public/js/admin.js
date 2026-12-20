@@ -109,7 +109,7 @@ function renderCourses(courses) {
     row.append(
       createCell(String(course.id)),
       createCell(`${course.icon} ${course.name}`),
-      createCell(course.category),
+      createCell((course.categories || [course.category]).map((category) => category[0].toUpperCase() + category.slice(1)).join(", ")),
       createCell(`$${course.price}`),
       actionCell
     );
@@ -144,8 +144,8 @@ function validateNewCourse(course) {
   if (course.name === "") {
     return "Please enter the course name.";
   }
-  if (course.category === "") {
-    return "Please choose a category.";
+  if (!Array.isArray(course.categories) || course.categories.length === 0) {
+    return "Please choose at least one category.";
   }
   if (course.level === "") {
     return "Please choose a level.";
@@ -169,7 +169,7 @@ addCourseForm.addEventListener("submit", async (event) => {
   const newCourse = {
     name: document.querySelector("#course-name").value.trim(),
     icon: document.querySelector("#course-icon").value.trim(),
-    category: document.querySelector("#course-category").value,
+    categories: [...document.querySelectorAll(".course-category:checked")].map((input) => input.value),
     level: document.querySelector("#course-level").value,
     duration_months: Number(document.querySelector("#course-duration").value),
     price: Number(document.querySelector("#course-price").value),
