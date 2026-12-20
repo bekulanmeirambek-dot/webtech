@@ -222,7 +222,7 @@ function createCourseCard(course) {
     design: "from-[#1d1030] to-[#46245f] text-[#e2b8ff]",
     data: "from-[#0c1d2c] to-[#17496b] text-[#8fd3ff]"
   };
-  const category = String(course.category || "").trim().toLowerCase();
+  const category = normalizeCategories(course.categories || course.category)[0] || "";
   icon.className = `mb-2 flex min-h-[120px] items-center justify-center rounded-lg bg-gradient-to-br ${categoryColors[category] || "from-[#1b1b1b] to-[#242424] text-[#b8b8b8]"}`;
   const courseIcon = icon.querySelector("svg");
   courseIcon.classList.add("h-14", "w-14", "fill-none", "stroke-current", "stroke-2");
