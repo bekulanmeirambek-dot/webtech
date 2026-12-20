@@ -86,15 +86,22 @@
 
           <div class="filter-bottom-row">
             <div class="filter-logic-control">
-              <label class="search-label" for="filter-logic">Combine categories</label>
-              <select id="filter-logic" class="form-control">
-                <option value="or">OR · Any selected category</option>
-                <option value="and">AND · All selected categories</option>
-              </select>
+              <span class="filter-control-label">MATCHING RULE</span>
+              <input type="hidden" id="filter-logic" value="or">
+              <div class="filter-mode-switch" role="group" aria-label="How to combine selected categories">
+                <button type="button" class="filter-mode-option is-active" data-filter-logic="or" aria-pressed="true">
+                  <span class="filter-mode-name">OR</span>
+                  <span class="filter-mode-description">Any category</span>
+                </button>
+                <button type="button" class="filter-mode-option" data-filter-logic="and" aria-pressed="false">
+                  <span class="filter-mode-name">AND</span>
+                  <span class="filter-mode-description">Every category</span>
+                </button>
+              </div>
             </div>
             <p class="filter-hint" id="filter-summary" aria-live="polite">No categories selected · Showing all courses</p>
           </div>
-          <p class="filter-note">OR includes courses from any selected category. AND only includes courses that belong to every selected category.</p>
+          <p class="filter-note"><strong>OR</strong> shows courses from at least one selected category. <strong>AND</strong> shows courses that match all selected categories.</p>
         </div>
       </div>
 
