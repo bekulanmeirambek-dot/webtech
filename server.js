@@ -59,8 +59,8 @@ function validateCourse(body) {
   if (name.length > 100) {
     return { error: "Course name must be 100 characters or fewer" };
   }
-  if (categories.length === 0 || categories.some((value) => !CATEGORIES.includes(value))) {
-    return { error: "Choose at least one valid category: development, design or data" };
+  if (categories.length < 2 || categories.some((value) => !CATEGORIES.includes(value))) {
+    return { error: "Choose at least two valid categories: development, design and data" };
   }
   if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 36) {
     return { error: "Duration must be a whole number of months from 1 to 36" };
@@ -127,19 +127,31 @@ app.get("/api/courses", async (req, res) => {
       // Preferred query: include all category memberships when the migration exists.
       result = await pool.query(
         `SELECT c.id, c.name, c.category, c.duration_months, c.level, c.price, c.description, c.icon,
-                COALESCE(
-                  (SELECT array_agg(cc.category ORDER BY
-                    CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
-                   FROM course_categories cc WHERE cc.course_id = c.id),
-                  ARRAY[c.category]
-                ) AS categories
+                CASE
+                  WHEN cardinality(COALESCE(
+                    (SELECT array_agg(cc.category ORDER BY
+                      CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
+                     FROM course_categories cc WHERE cc.course_id = c.id),
+                    ARRAY[c.category]
+                  )) >= 2
+                  THEN COALESCE(
+                    (SELECT array_agg(cc.category ORDER BY
+                      CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
+                     FROM course_categories cc WHERE cc.course_id = c.id),
+                    ARRAY[c.category]
+                  )
+                  ELSE ARRAY[c.category,
+                    CASE c.category WHEN 'development' THEN 'design'
+                                    WHEN 'design' THEN 'development'
+                                    ELSE 'development' END]
+                END AS categories
          FROM courses c ORDER BY c.id`
       );
     } catch (error) {
       // Keep the Courses page usable on databases that have not run the category migration yet.
       if (error.code !== "42P01") throw error;
       result = await pool.query(
-        "SELECT id, name, category, duration_months, level, price, description, icon, ARRAY[category] AS categories FROM courses ORDER BY id"
+        "SELECT id, name, category, duration_months, level, price, description, icon, ARRAY[category, CASE category WHEN 'development' THEN 'design' WHEN 'design' THEN 'development' ELSE 'development' END] AS categories FROM courses ORDER BY id"
       );
     }
     res.status(200).json(result.rows);
