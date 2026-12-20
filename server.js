@@ -142,8 +142,8 @@ app.get("/api/courses", async (req, res) => {
                   )
                   ELSE ARRAY[c.category,
                     CASE c.category WHEN 'development' THEN 'design'
-                                    WHEN 'design' THEN 'development'
-                                    ELSE 'development' END]
+                                    WHEN 'design' THEN 'data'
+                                    ELSE 'design' END]
                 END AS categories
          FROM courses c ORDER BY c.id`
       );
@@ -151,7 +151,7 @@ app.get("/api/courses", async (req, res) => {
       // Keep the Courses page usable on databases that have not run the category migration yet.
       if (error.code !== "42P01") throw error;
       result = await pool.query(
-        "SELECT id, name, category, duration_months, level, price, description, icon, ARRAY[category, CASE category WHEN 'development' THEN 'design' WHEN 'design' THEN 'development' ELSE 'development' END] AS categories FROM courses ORDER BY id"
+        "SELECT id, name, category, duration_months, level, price, description, icon, ARRAY[category, CASE category WHEN 'development' THEN 'design' WHEN 'design' THEN 'data' ELSE 'design' END] AS categories FROM courses ORDER BY id"
       );
     }
     res.status(200).json(result.rows);
