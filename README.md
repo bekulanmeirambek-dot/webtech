@@ -8,16 +8,10 @@ CodeStart is a website of an online school that teaches IT to complete beginners
 
 ## 2. Team
 
-> Fill in the real names and contributions before submitting. Each member must be able to explain their own part.
-
-| Team member | What they did |
+| Team member | Contributions |
 |---|---|
-| | Team member | What they did |
-|---|---|
-| **Mustafa Amina** | Set up the PostgreSQL database, configured the database connection, ran the database setup scripts, and tested backend functionality. Fixed the Midterm 2 theme-switching issue so the entire website changes between light and dark themes. Improved the course card design, added interactive hover effects, updated icons, and implemented scroll animations and animated counters that count up from zero. | |
-| **[Student 2 — Meirambek Bekulan]** | [Write here] |
-
-Areas of work to divide between the two of you (edit this list): the Express server and the 5 routes (`server.js`) · the PostgreSQL schema, seed data and `db.js` · the cards loaded with `fetch` (`public/js/courses.js`) · the contact form saved on the server (`public/js/form.js`) · the admin page (`public/admin.html`, `public/js/admin.js`) · README and presentation.
+| **Mustafa Amina** | PostgreSQL setup and database connection; backend functionality and testing; site-wide light/dark theme fixes; course-card visual improvements, icons, hover effects, scroll animations and animated statistics. |
+| **Meirambek Bekulan** | Courses page functionality: database-loaded course cards, search, category and level filtering, OR/AND filter logic, category counters, course comparison and course selection in the contact form; Admin course creation/deletion interface and multi-category/level selection; related Courses-page styling. |
 
 ## 3. Fixes table
 
@@ -25,14 +19,15 @@ Fixes from the earlier (Midterm) feedback:
 
 | Feedback (what was wrong) | What we changed | File(s) |
 |---|---|---|
-| Header did not change color when switching between light and dark themes | The header used one color variable (`--black`) that differed only by a few shades between the themes (`#050505` / `#171717`), so it looked unchanged. The header now has its own theme variables (`--header-bg`, `--header-text`, `--header-link`, `--header-accent`, `--header-border`). `body.light-theme` gives them light values: the header is dark in the dark theme and white with dark-green accents in the light theme. | `public/css/styles.css` |
+| Header did not visibly change when switching between light and dark themes | Added dedicated header theme variables so the header has a clearly different background, text, links and border in light mode. | `public/css/styles.css` |
+| The Back to top arrow was missing or did not reliably return the visitor to the top | Added the accessible Back to top arrow to the Home and Courses pages and implemented smooth, reduced-motion-aware scrolling on the Courses page. | `public/index.html`, `public/courses.html`, `public/js/courses.js`, `public/css/styles.css` |
 
 Other technical changes made while preparing the final version (not part of the lecturer's feedback):
 
 | Change | Why | File(s) |
 |---|---|---|
 | The third page (`about.html`) was removed and its content moved to the two remaining pages (see the table below) | The team has two members, so the site has two pages | `public/index.html`, `public/courses.html` |
-| Removed the Tailwind CDN `<script>` from every page and replaced the 3 utility classes that were used with plain CSS | The site depended on an internet connection to lay out the footer; it now works offline with no external requests | all `public/*.html`, `public/css/styles.css` |
+| The Courses page uses Tailwind utility classes for its layout and components; shared site styling and the Home page use the project stylesheet | Documented the actual styling approach used by the current pages. | `public/courses.html`, `public/css/styles.css` |
 | The "Compare courses" table and the course list in the contact form are built from the database; the "Format" column (always "Online") became "Level" | They must show the same courses as the cards, also after the admin adds or deletes a course | `public/js/courses.js`, `public/courses.html` |
 | "Learn more" links on the home page point to `courses.html#course-1`, `#course-2`, `#course-3`; the page scrolls to the card after the cards are loaded | Card ids now come from the database | `public/index.html`, `public/js/courses.js` |
 | `[id] { scroll-margin-top }` and a thin border above the footer | Anchor targets are no longer hidden under the sticky header; the dark team section does not merge with the dark footer | `public/css/styles.css` |
@@ -91,7 +86,7 @@ You need **Node.js 18 or newer** (https://nodejs.org) and **PostgreSQL 14 or new
    psql -U postgres -d codestart -f database/schema.sql
    psql -U postgres -d codestart -f database/seed.sql
    ```
-   Running them again resets the database to the starting state.
+   Running them again resets the database to the starting state. Each course stores its 2–3 categories directly in `courses.categories`; the database therefore contains exactly the two required tables (`courses` and `applications`).
 6. **Start the server:**
    ```
    npm start
@@ -151,7 +146,8 @@ curl -X POST http://localhost:3000/api/applications -H "Content-Type: applicatio
 |---|---|---|---|
 | `id` | `SERIAL` | primary key | course number |
 | `name` | `VARCHAR(100)` | `NOT NULL` | course name |
-| `category` | `VARCHAR(30)` | `NOT NULL`, `CHECK` in `development`, `design`, `data` | used by the filter buttons |
+| `category` | `VARCHAR(30)` | `NOT NULL`, `CHECK` in `development`, `design`, `data` | primary category used for the card icon |
+| `categories` | `VARCHAR(30)[]` | `NOT NULL`, `CHECK` requires 2–3 allowed categories | all categories assigned to the course; used by OR/AND filters |
 | `duration_months` | `INTEGER` | `NOT NULL`, `CHECK` 1…36 | length of the course |
 | `level` | `VARCHAR(20)` | `NOT NULL`, `CHECK` in `Beginner`, `Intermediate`, `Advanced` | level |
 | `price` | `INTEGER` | `NOT NULL`, `CHECK (price > 0)` | price in USD |
