@@ -129,37 +129,25 @@ app.get("/api/courses", async (req, res) => {
         `SELECT c.id, c.name, c.category, c.duration_months,
                 CASE WHEN c.name = 'Node.js and Express' THEN 'Advanced' ELSE c.level END AS level,
                 c.price, c.description, c.icon,
-                CASE
-                  WHEN cardinality(COALESCE(
-                    (SELECT array_agg(cc.category ORDER BY
-                      CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
-                     FROM course_categories cc WHERE cc.course_id = c.id),
-                    ARRAY[c.category]
-                  )) >= 2
-                  THEN COALESCE(
+                CASE c.name
+                  WHEN 'Web Development' THEN ARRAY['development', 'design']
+                  WHEN 'Python Basics' THEN ARRAY['development', 'data']
+                  WHEN 'UI/UX Design' THEN ARRAY['design', 'development']
+                  WHEN 'Java Fundamentals' THEN ARRAY['development', 'data']
+                  WHEN 'Data Analytics' THEN ARRAY['data', 'design']
+                  WHEN 'Graphic Design' THEN ARRAY['design', 'development']
+                  WHEN 'Frontend Advanced' THEN ARRAY['development', 'design']
+                  WHEN 'SQL for Beginners' THEN ARRAY['data', 'design']
+                  WHEN 'Node.js and Express' THEN ARRAY['development', 'data']
+                  WHEN 'Machine Learning Basics' THEN ARRAY['data', 'design']
+                  WHEN 'Product Design Workshop' THEN ARRAY['design', 'data']
+                  WHEN 'Git and GitHub Essentials' THEN ARRAY['development', 'data']
+                  ELSE COALESCE(
                     (SELECT array_agg(cc.category ORDER BY
                       CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
                      FROM course_categories cc WHERE cc.course_id = c.id),
                     ARRAY[c.category]
                   )
-                  ELSE ARRAY[c.category,
-                    CASE c.name
-                      WHEN 'Web Development' THEN 'design'
-                      WHEN 'Python Basics' THEN 'data'
-                      WHEN 'UI/UX Design' THEN 'development'
-                      WHEN 'Java Fundamentals' THEN 'data'
-                      WHEN 'Data Analytics' THEN 'design'
-                      WHEN 'Graphic Design' THEN 'development'
-                      WHEN 'Frontend Advanced' THEN 'design'
-                      WHEN 'SQL for Beginners' THEN 'design'
-                      WHEN 'Node.js and Express' THEN 'data'
-                      WHEN 'Machine Learning Basics' THEN 'design'
-                      WHEN 'Product Design Workshop' THEN 'data'
-                      WHEN 'Git and GitHub Essentials' THEN 'data'
-                      ELSE CASE c.category WHEN 'development' THEN 'design'
-                                           WHEN 'design' THEN 'data'
-                                           ELSE 'design' END
-                    END]
                 END AS categories
          FROM courses c ORDER BY c.id`
       );
@@ -167,22 +155,26 @@ app.get("/api/courses", async (req, res) => {
       // Keep the Courses page usable on databases that have not run the category migration yet.
       if (error.code !== "42P01") throw error;
       result = await pool.query(
-        "SELECT id, name, category, duration_months, CASE WHEN name = 'Node.js and Express' THEN 'Advanced' ELSE level END AS level, price, description, icon, ARRAY[category, CASE name
-          WHEN 'Web Development' THEN 'design'
-          WHEN 'Python Basics' THEN 'data'
-          WHEN 'UI/UX Design' THEN 'development'
-          WHEN 'Java Fundamentals' THEN 'data'
-          WHEN 'Data Analytics' THEN 'design'
-          WHEN 'Graphic Design' THEN 'development'
-          WHEN 'Frontend Advanced' THEN 'design'
-          WHEN 'SQL for Beginners' THEN 'design'
-          WHEN 'Node.js and Express' THEN 'data'
-          WHEN 'Machine Learning Basics' THEN 'design'
-          WHEN 'Product Design Workshop' THEN 'data'
-          WHEN 'Git and GitHub Essentials' THEN 'data'
-          ELSE CASE category WHEN 'development' THEN 'design' WHEN 'design' THEN 'data' ELSE 'design' END
-        END] AS categories FROM courses ORDER BY id"
-      );
+        `SELECT id, name, category, duration_months,
+                CASE WHEN name = 'Node.js and Express' THEN 'Advanced' ELSE level END AS level,
+                price, description, icon,
+                CASE name
+                  WHEN 'Web Development' THEN ARRAY['development', 'design']
+                  WHEN 'Python Basics' THEN ARRAY['development', 'data']
+                  WHEN 'UI/UX Design' THEN ARRAY['design', 'development']
+                  WHEN 'Java Fundamentals' THEN ARRAY['development', 'data']
+                  WHEN 'Data Analytics' THEN ARRAY['data', 'design']
+                  WHEN 'Graphic Design' THEN ARRAY['design', 'development']
+                  WHEN 'Frontend Advanced' THEN ARRAY['development', 'design']
+                  WHEN 'SQL for Beginners' THEN ARRAY['data', 'design']
+                  WHEN 'Node.js and Express' THEN ARRAY['development', 'data']
+                  WHEN 'Machine Learning Basics' THEN ARRAY['data', 'design']
+                  WHEN 'Product Design Workshop' THEN ARRAY['design', 'data']
+                  WHEN 'Git and GitHub Essentials' THEN ARRAY['development', 'data']
+                  ELSE ARRAY[category]
+                END AS categories
+         FROM courses ORDER BY id`
+      );;
     }
     res.status(200).json(result.rows);
   } catch (error) {
