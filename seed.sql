@@ -3,7 +3,7 @@
 
 SET client_encoding = 'UTF8';
 
-TRUNCATE TABLE courses RESTART IDENTITY;
+TRUNCATE TABLE courses RESTART IDENTITY CASCADE;
 
 INSERT INTO courses (name, category, duration_months, level, price, description, icon) VALUES
   ('Web Development',          'development', 6, 'Beginner',     300, 'Build responsive websites with HTML, CSS, Tailwind and JavaScript.', '🌐'),
@@ -18,3 +18,10 @@ INSERT INTO courses (name, category, duration_months, level, price, description,
   ('Machine Learning Basics',  'data',        5, 'Intermediate', 360, 'Prepare data and train your first prediction models with Python.', '🤖'),
   ('Product Design Workshop',  'design',      3, 'Intermediate', 300, 'Take a small project from user interviews to a finished prototype.', '📐'),
   ('Git and GitHub Essentials','development', 1, 'Beginner',      90, 'Save your work with Git, collaborate on GitHub and publish your site.', '🔀');
+
+
+-- Additional memberships let the same course match multiple selected categories.
+INSERT INTO course_categories (course_id, category) VALUES
+  (1, 'design'),
+  (5, 'development'),
+  (11, 'data');
