@@ -188,7 +188,7 @@ addCourseForm.addEventListener("submit", async (event) => {
     name: document.querySelector("#course-name").value.trim(),
     icon: document.querySelector("#course-icon").value.trim(),
     categories: categoryCheckboxes.filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.value),
-    level: document.querySelector("#course-level").value,
+    level: document.querySelector('input[name="course-level"]:checked')?.value || "",
     duration_months: Number(document.querySelector("#course-duration").value),
     price: Number(document.querySelector("#course-price").value),
     description: document.querySelector("#course-description").value.trim(),
