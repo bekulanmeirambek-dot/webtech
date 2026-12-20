@@ -570,3 +570,115 @@ button { cursor: pointer; }
   .category-option-check,
   .clear-filters { transition: none; }
 }
+
+
+/* Segmented category matching control */
+.filter-logic-control {
+  width: min(100%, 360px);
+}
+
+.filter-control-label {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.filter-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--page-bg);
+}
+
+.filter-mode-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.filter-mode-option:hover {
+  color: var(--text);
+  background: var(--surface-soft);
+}
+
+.filter-mode-option.is-active {
+  border-color: color-mix(in srgb, var(--neon) 45%, transparent);
+  background: color-mix(in srgb, var(--neon) 13%, var(--surface));
+  color: var(--text);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.filter-mode-name {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.filter-mode-option.is-active .filter-mode-name {
+  color: var(--neon);
+}
+
+.filter-mode-description {
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.filter-mode-option:focus-visible {
+  outline: 2px solid var(--neon);
+  outline-offset: 3px;
+}
+
+.filter-hint {
+  max-width: 330px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  line-height: 1.45;
+}
+
+.filter-note strong {
+  color: var(--text);
+}
+
+@media (max-width: 767px) {
+  .filter-logic-control {
+    width: 100%;
+  }
+
+  .filter-mode-option {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .filter-mode-description {
+    font-size: 0.7rem;
+  }
+
+  .filter-hint {
+    max-width: none;
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-mode-option {
+    transition: none;
+  }
+}
