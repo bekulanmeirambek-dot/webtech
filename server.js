@@ -122,16 +122,26 @@ function validateApplication(body) {
 // ---------- Route 1: GET /api/courses — all course cards ----------
 app.get("/api/courses", async (req, res) => {
   try {
-    const result = await pool.query(
-      `SELECT c.id, c.name, c.category, c.duration_months, c.level, c.price, c.description, c.icon,
-              COALESCE(
-                (SELECT array_agg(cc.category ORDER BY
-                  CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
-                 FROM course_categories cc WHERE cc.course_id = c.id),
-                ARRAY[c.category]
-              ) AS categories
-       FROM courses c ORDER BY c.id`
-    );
+    let result;
+    try {
+      // Preferred query: include all category memberships when the migration exists.
+      result = await pool.query(
+        `SELECT c.id, c.name, c.category, c.duration_months, c.level, c.price, c.description, c.icon,
+                COALESCE(
+                  (SELECT array_agg(cc.category ORDER BY
+                    CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
+                   FROM course_categories cc WHERE cc.course_id = c.id),
+                  ARRAY[c.category]
+                ) AS categories
+         FROM courses c ORDER BY c.id`
+      );
+    } catch (error) {
+      // Keep the Courses page usable on databases that have not run the category migration yet.
+      if (error.code !== "42P01") throw error;
+      result = await pool.query(
+        "SELECT id, name, category, duration_months, level, price, description, icon, ARRAY[category] AS categories FROM courses ORDER BY id"
+      );
+    }
     res.status(200).json(result.rows);
   } catch (error) {
     sendServerError(res, error);
