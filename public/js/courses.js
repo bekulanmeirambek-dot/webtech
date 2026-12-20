@@ -382,4 +382,17 @@ clearFiltersButton.addEventListener("click", () => {
 
 retryButton.addEventListener("click", loadCourses);
 
+// Show a floating button after the visitor scrolls down the page.
+const backToTopButton = document.querySelector("#back-to-top");
+
+if (backToTopButton) {
+  window.addEventListener("scroll", () => {
+    backToTopButton.classList.toggle("hidden", window.scrollY < 300);
+  });
+
+  backToTopButton.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
 loadCourses();
