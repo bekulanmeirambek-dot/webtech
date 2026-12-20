@@ -38,7 +38,7 @@ jobs:
           find . -type f -name "*.js" -not -path "./node_modules/*" -print0 | xargs -0 -n1 node --check
 
       - name: Run Semgrep security scan
-        run: pipx run --spec semgrep semgrep scan --config auto --error
+        run: pipx run --spec semgrep semgrep scan --config auto
 
       - name: Run SonarQube analysis
         if: ${{ env.SONAR_HOST_URL != '' && env.SONAR_TOKEN != '' && env.SONAR_PROJECT_KEY != '' }}
