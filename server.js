@@ -59,8 +59,8 @@ function validateCourse(body) {
   if (name.length > 100) {
     return { error: "Course name must be 100 characters or fewer" };
   }
-  if (categories.length < 1 || categories.some((value) => !CATEGORIES.includes(value))) {
-    return { error: "Choose at least one valid category: development, design or data" };
+  if (categories.length < 2 || categories.length > 3 || categories.some((value) => !CATEGORIES.includes(value))) {
+    return { error: "Choose at least two valid categories: development, design or data" };
   }
   if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 36) {
     return { error: "Duration must be a whole number of months from 1 to 36" };
@@ -122,60 +122,12 @@ function validateApplication(body) {
 // ---------- Route 1: GET /api/courses — all course cards ----------
 app.get("/api/courses", async (req, res) => {
   try {
-    let result;
-    try {
-      // Preferred query: include all category memberships when the migration exists.
-      result = await pool.query(
-        `SELECT c.id, c.name, c.category, c.duration_months,
-                CASE WHEN c.name = 'Node.js and Express' THEN 'Advanced' ELSE c.level END AS level,
-                c.price, c.description, c.icon,
-                CASE c.name
-                  WHEN 'Web Development' THEN ARRAY['development', 'design']
-                  WHEN 'Python Basics' THEN ARRAY['development', 'data']
-                  WHEN 'UI/UX Design' THEN ARRAY['design', 'development']
-                  WHEN 'Java Fundamentals' THEN ARRAY['development', 'data']
-                  WHEN 'Data Analytics' THEN ARRAY['data', 'design']
-                  WHEN 'Graphic Design' THEN ARRAY['design', 'development']
-                  WHEN 'Frontend Advanced' THEN ARRAY['development', 'design']
-                  WHEN 'SQL for Beginners' THEN ARRAY['data', 'design']
-                  WHEN 'Node.js and Express' THEN ARRAY['development', 'data']
-                  WHEN 'Machine Learning Basics' THEN ARRAY['data', 'design']
-                  WHEN 'Product Design Workshop' THEN ARRAY['design', 'data']
-                  WHEN 'Git and GitHub Essentials' THEN ARRAY['development', 'data']
-                  ELSE COALESCE(
-                    (SELECT array_agg(cc.category ORDER BY
-                      CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
-                     FROM course_categories cc WHERE cc.course_id = c.id),
-                    ARRAY[c.category]
-                  )
-                END AS categories
-         FROM courses c ORDER BY c.id`
-      );
-    } catch (error) {
-      // Keep the Courses page usable on databases that have not run the category migration yet.
-      if (error.code !== "42P01") throw error;
-      result = await pool.query(
-        `SELECT id, name, category, duration_months,
-                CASE WHEN name = 'Node.js and Express' THEN 'Advanced' ELSE level END AS level,
-                price, description, icon,
-                CASE name
-                  WHEN 'Web Development' THEN ARRAY['development', 'design']
-                  WHEN 'Python Basics' THEN ARRAY['development', 'data']
-                  WHEN 'UI/UX Design' THEN ARRAY['design', 'development']
-                  WHEN 'Java Fundamentals' THEN ARRAY['development', 'data']
-                  WHEN 'Data Analytics' THEN ARRAY['data', 'design']
-                  WHEN 'Graphic Design' THEN ARRAY['design', 'development']
-                  WHEN 'Frontend Advanced' THEN ARRAY['development', 'design']
-                  WHEN 'SQL for Beginners' THEN ARRAY['data', 'design']
-                  WHEN 'Node.js and Express' THEN ARRAY['development', 'data']
-                  WHEN 'Machine Learning Basics' THEN ARRAY['data', 'design']
-                  WHEN 'Product Design Workshop' THEN ARRAY['design', 'data']
-                  WHEN 'Git and GitHub Essentials' THEN ARRAY['development', 'data']
-                  ELSE ARRAY[category]
-                END AS categories
-         FROM courses ORDER BY id`
-      );;
-    }
+    const result = await pool.query(
+      `SELECT id, name, category, categories, duration_months, level,
+              price, description, icon
+       FROM courses
+       ORDER BY id`
+    );
     res.status(200).json(result.rows);
   } catch (error) {
     sendServerError(res, error);
@@ -194,15 +146,12 @@ app.post("/api/courses", async (req, res) => {
     try {
       await client.query("BEGIN");
       const result = await client.query(
-        `INSERT INTO courses (name, category, duration_months, level, price, description, icon)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
-         RETURNING id, name, category, duration_months, level, price, description, icon`,
-        [course.name, course.category, course.durationMonths, course.level, course.price, course.description, course.icon]
+        `INSERT INTO courses (name, category, categories, duration_months, level, price, description, icon)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING id, name, category, categories, duration_months, level, price, description, icon`,
+        [course.name, course.category, course.categories, course.durationMonths, course.level, course.price, course.description, course.icon]
       );
       const savedCourse = result.rows[0];
-      for (const category of course.categories) {
-        await client.query("INSERT INTO course_categories (course_id, category) VALUES ($1, $2)", [savedCourse.id, category]);
-      }
       await client.query("COMMIT");
       res.status(201).json({ ...savedCourse, categories: course.categories });
     } catch (error) {
