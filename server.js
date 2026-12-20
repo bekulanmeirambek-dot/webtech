@@ -44,7 +44,9 @@ function toNumber(value) {
 // Checks a new course. Returns { error } or { course }.
 function validateCourse(body) {
   const name = cleanText(body.name);
-  const category = cleanText(body.category);
+  const rawCategories = Array.isArray(body.categories) ? body.categories : [body.category];
+  const categories = [...new Set(rawCategories.map(cleanText).filter(Boolean))];
+  const category = categories[0] || "";
   const level = cleanText(body.level);
   const description = cleanText(body.description);
   const icon = cleanText(body.icon) || "📘";
@@ -57,8 +59,8 @@ function validateCourse(body) {
   if (name.length > 100) {
     return { error: "Course name must be 100 characters or fewer" };
   }
-  if (!CATEGORIES.includes(category)) {
-    return { error: "Category must be development, design or data" };
+  if (categories.length === 0 || categories.some((value) => !CATEGORIES.includes(value))) {
+    return { error: "Choose at least one valid category: development, design or data" };
   }
   if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 36) {
     return { error: "Duration must be a whole number of months from 1 to 36" };
@@ -76,7 +78,7 @@ function validateCourse(body) {
     return { error: "Icon must be 10 characters or fewer" };
   }
 
-  return { course: { name, category, durationMonths, level, price, description, icon } };
+  return { course: { name, category, categories, durationMonths, level, price, description, icon } };
 }
 
 // Checks a contact form submission. Returns { error } or { application }.
@@ -121,7 +123,14 @@ function validateApplication(body) {
 app.get("/api/courses", async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT id, name, category, duration_months, level, price, description, icon FROM courses ORDER BY id"
+      `SELECT c.id, c.name, c.category, c.duration_months, c.level, c.price, c.description, c.icon,
+              COALESCE(
+                (SELECT array_agg(cc.category ORDER BY
+                  CASE cc.category WHEN 'development' THEN 1 WHEN 'design' THEN 2 WHEN 'data' THEN 3 END)
+                 FROM course_categories cc WHERE cc.course_id = c.id),
+                ARRAY[c.category]
+              ) AS categories
+       FROM courses c ORDER BY c.id`
     );
     res.status(200).json(result.rows);
   } catch (error) {
@@ -137,14 +146,27 @@ app.post("/api/courses", async (req, res) => {
   }
 
   try {
-    // $1, $2 ... are placeholders: the values are sent separately from the SQL text
-    const result = await pool.query(
-      `INSERT INTO courses (name, category, duration_months, level, price, description, icon)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id, name, category, duration_months, level, price, description, icon`,
-      [course.name, course.category, course.durationMonths, course.level, course.price, course.description, course.icon]
-    );
-    res.status(201).json(result.rows[0]);
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const result = await client.query(
+        `INSERT INTO courses (name, category, duration_months, level, price, description, icon)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING id, name, category, duration_months, level, price, description, icon`,
+        [course.name, course.category, course.durationMonths, course.level, course.price, course.description, course.icon]
+      );
+      const savedCourse = result.rows[0];
+      for (const category of course.categories) {
+        await client.query("INSERT INTO course_categories (course_id, category) VALUES ($1, $2)", [savedCourse.id, category]);
+      }
+      await client.query("COMMIT");
+      res.status(201).json({ ...savedCourse, categories: course.categories });
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   } catch (error) {
     sendServerError(res, error);
   }
