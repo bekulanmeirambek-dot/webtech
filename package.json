@@ -1,0 +1,19 @@
+{
+  "name": "codestart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CodeStart - online IT courses website with an Express server and a PostgreSQL database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:setup": "node database/setup.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

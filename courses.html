@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore beginner-friendly CodeStart IT courses and send us your question.">
+  <title>Courses | CodeStart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/courses.js" defer></script>
+  <script src="js/form.js" defer></script>
+  <script src="js/faq.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">CodeStart</a>
+      <input type="checkbox" id="burger" class="menu-checkbox">
+      <label for="burger" class="burger-button" aria-label="Toggle navigation" aria-controls="site-menu">☰</label>
+      <nav id="site-menu" class="site-menu" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="courses.html" class="nav-link active" aria-current="page">Courses</a>
+      </nav>
+      <button type="button" class="theme-button" id="theme-toggle" aria-label="Switch color theme">☾ Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-intro">
+      <div class="container intro-inner">
+        <h1>Our courses</h1>
+        <p>Pick a course that fits your goals. All courses start from zero and include practice, homework and mentor support.</p>
+      </div>
+    </section>
+
+    <section class="container section-space">
+      <h2 class="section-title">Choose your course</h2>
+      <div class="course-tools">
+        <label class="search-label" for="course-search">Search courses</label>
+        <input id="course-search" class="form-control" type="search" placeholder="Search by course name or description">
+        <div class="filter-buttons" role="group" aria-label="Filter courses by category">
+          <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-button" data-filter="development" aria-pressed="false">Development</button>
+          <button type="button" class="filter-button" data-filter="design" aria-pressed="false">Design</button>
+          <button type="button" class="filter-button" data-filter="data" aria-pressed="false">Data</button>
+        </div>
+      </div>
+
+      <!-- Shows "Loading…" while the courses are fetched from the server, or an error message -->
+      <div id="course-status" class="status-message" role="status">
+        <p id="course-status-text">Loading courses…</p>
+        <button type="button" id="course-retry" class="btn" hidden>Try again</button>
+      </div>
+
+      <p id="course-count" class="result-count" aria-live="polite"></p>
+      <div id="course-list" class="card-grid" aria-live="polite"></div>
+      <p id="no-courses" class="empty-message" hidden>No courses match your search. Try another keyword or category.</p>
+    </section>
+
+    <section class="container section-space">
+      <h2 class="section-title">Compare courses</h2>
+      <div class="table-scroll">
+        <table class="comparison-table">
+          <thead><tr><th>Course</th><th>Duration</th><th>Level</th><th>Price</th></tr></thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="faq-section">
+      <div class="container narrow-container section-space">
+        <h2 class="section-title">Questions</h2>
+        <div class="faq-item">
+          <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-1">Do I need experience? <span aria-hidden="true">+</span></button></h3>
+          <div class="faq-answer" id="faq-answer-1" hidden><p>No. All our courses start from zero.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-2">Can I study while working? <span aria-hidden="true">+</span></button></h3>
+          <div class="faq-answer" id="faq-answer-2" hidden><p>Yes. Lessons are recorded and classes are in the evening.</p></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-3">Is there a refund? <span aria-hidden="true">+</span></button></h3>
+          <div class="faq-answer" id="faq-answer-3" hidden><p>Yes, within the first 14 days.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="container section-space">
+      <div class="contact-grid">
+        <div>
+          <h2 class="section-title left-title">Contact us</h2>
+          <form id="contact-form" novalidate>
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" class="form-control" autocomplete="name" maxlength="100" required>
+              <small class="field-error" id="name-error"></small>
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" class="form-control" autocomplete="email" maxlength="150" required>
+              <small class="field-error" id="email-error"></small>
+            </div>
+            <div class="form-group">
+              <label for="course">Course of interest</label>
+              <!-- The course options are added by js/courses.js from the database -->
+              <select id="course" name="course" class="form-control" required>
+                <option value="">Choose a course</option>
+                <option value="Other">Other</option>
+              </select>
+              <small class="field-error" id="course-error"></small>
+            </div>
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="4" maxlength="300" class="form-control" required></textarea>
+              <div class="counter-row"><small id="message-count" aria-live="polite">0 / 300</small></div>
+              <small class="field-error" id="message-error"></small>
+            </div>
+            <button type="submit" class="btn" id="submit-button">Send message</button>
+            <p id="form-success" class="success-message" role="status" hidden>Thank you! Your message has been saved. We will contact you soon.</p>
+            <p id="form-error" class="form-error" role="alert" hidden></p>
+          </form>
+        </div>
+        <address class="contact-details">
+          <h2>Find us</h2>
+          <p>Oraza Zhandosova 55, Almaty</p>
+          <p><a href="mailto:amina.mustafa@narxoz.kz">amina.mustafa@narxoz.kz</a></p>
+          <p><a href="tel:+77051701886">+7 705 170 18 86</a></p>
+          <p>Mon–Fri, 9:00–18:00</p>
+        </address>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><h2>Contacts</h2><p>amina.mustafa@narxoz.kz</p><p>+7 705 170 18 86</p><p>Oraza Zhandosova 55, Almaty</p></div>
+      <div><h2>Pages</h2><a href="index.html">Home</a><a href="courses.html">Courses</a></div>
+      <div><h2>Social</h2><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">Telegram</a></div>
+    </div>
+    <p class="copyright">© 2026 CodeStart. All rights reserved.</p>
+  </footer>
+</body>
+</html>
