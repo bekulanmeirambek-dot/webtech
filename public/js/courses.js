@@ -2,7 +2,8 @@
 const courseList = document.querySelector("#course-list");
 const searchInput = document.querySelector("#course-search");
 const categoryCheckboxes = document.querySelectorAll(".category-filter");
-const filterLogicSelect = document.querySelector("#filter-logic");
+const filterLogicInput = document.querySelector("#filter-logic");
+const filterLogicButtons = document.querySelectorAll(".filter-mode-option");
 const clearFiltersButton = document.querySelector("#clear-filters");
 const filterSummary = document.querySelector("#filter-summary");
 const noCoursesMessage = document.querySelector("#no-courses");
@@ -96,6 +97,12 @@ function updateFilterInterface() {
   });
 
   clearFiltersButton.disabled = selectedCount === 0;
+
+  filterLogicButtons.forEach((button) => {
+    const isActive = button.dataset.filterLogic === filterLogic;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
 
   if (selectedCount === 0) {
     filterSummary.textContent = "No categories selected · Showing all courses";
@@ -224,9 +231,12 @@ categoryCheckboxes.forEach((checkbox) => {
   });
 });
 
-filterLogicSelect.addEventListener("change", () => {
-  filterLogic = filterLogicSelect.value;
-  renderCourses();
+filterLogicButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    filterLogic = button.dataset.filterLogic;
+    filterLogicInput.value = filterLogic;
+    renderCourses();
+  });
 });
 
 clearFiltersButton.addEventListener("click", () => {
@@ -234,7 +244,7 @@ clearFiltersButton.addEventListener("click", () => {
     checkbox.checked = false;
   });
   selectedCategories.clear();
-  filterLogicSelect.value = "or";
+  filterLogicInput.value = "or";
   filterLogic = "or";
   searchInput.value = "";
   renderCourses();
