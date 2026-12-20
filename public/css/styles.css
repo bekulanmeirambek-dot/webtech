@@ -462,16 +462,38 @@ button { cursor: pointer; }
 }
 
 .filter-mode-switch {
-  display: inline-flex;
-  gap: 3px;
-  padding: 3px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 116px;
+  padding: 4px;
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-soft);
+  isolation: isolate;
+}
+
+.filter-mode-switch::before {
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: var(--neon);
+  content: "";
+  transition: transform 0.22s ease;
+}
+
+.filter-mode-switch[data-value="and"]::before {
+  transform: translateX(100%);
 }
 
 .filter-mode-option {
-  min-width: 48px;
-  padding: 6px 12px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 8px;
   border: 0;
   border-radius: 999px;
   background: transparent;
@@ -479,7 +501,7 @@ button { cursor: pointer; }
   font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: color 0.18s ease;
 }
 
 .filter-mode-option:hover {
@@ -487,7 +509,6 @@ button { cursor: pointer; }
 }
 
 .filter-mode-option.is-active {
-  background: var(--neon);
   color: #101010;
 }
 
