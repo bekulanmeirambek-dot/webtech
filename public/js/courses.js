@@ -42,8 +42,10 @@ function applyCoursesTheme() {
     const isFaqSection = element.tagName === "SECTION" && classes.contains("bg-[#1b1b1b]");
     const isHeroSection = element.tagName === "SECTION" && classes.contains("bg-black");
 
-    if (classes.contains("bg-[#101010]")) {
-      element.style.backgroundColor = isHeaderOrFooter ? "#ffffff" : "#ffffff";
+    if (element === document.body && classes.contains("bg-[#101010]")) {
+      element.style.backgroundColor = "#f6f7f2";
+    } else if (classes.contains("bg-[#101010]")) {
+      element.style.backgroundColor = "#ffffff";
     } else if (classes.contains("bg-[#050505]") || classes.contains("bg-black")) {
       element.style.backgroundColor = isHeaderOrFooter ? "#ffffff" : "#edf0e7";
     } else if (classes.contains("bg-[#1b1b1b]") || classes.contains("bg-neutral-900")) {
