@@ -42,13 +42,31 @@
       <div class="course-tools" role="search" aria-label="Search and filter courses">
         <label class="search-label" for="course-search">Search courses</label>
         <input id="course-search" class="form-control" type="search" placeholder="Search by course name or description">
-        <fieldset class="filter-buttons">
-          <legend class="sr-only">Filter courses by category</legend>
-          <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="filter-button" data-filter="development" aria-pressed="false">Development</button>
-          <button type="button" class="filter-button" data-filter="design" aria-pressed="false">Design</button>
-          <button type="button" class="filter-button" data-filter="data" aria-pressed="false">Data</button>
+
+        <fieldset class="filter-buttons" id="category-filters">
+          <legend class="sr-only">Choose one or more course categories</legend>
+          <label class="filter-button">
+            <input class="category-filter sr-only" type="checkbox" value="development">
+            Development
+          </label>
+          <label class="filter-button">
+            <input class="category-filter sr-only" type="checkbox" value="design">
+            Design
+          </label>
+          <label class="filter-button">
+            <input class="category-filter sr-only" type="checkbox" value="data">
+            Data
+          </label>
         </fieldset>
+
+        <div class="filter-logic">
+          <label class="search-label" for="filter-logic">Match selected categories</label>
+          <select id="filter-logic" class="form-control">
+            <option value="or">OR — match any selected category</option>
+            <option value="and">AND — match every selected category</option>
+          </select>
+        </div>
+        <p class="filter-hint">Select multiple categories. If none are selected, all categories are shown.</p>
       </div>
 
       <!-- Shows "Loading…" while the courses are fetched from the server, or an error message -->
@@ -108,7 +126,6 @@
             </div>
             <div class="form-group">
               <label for="course">Course of interest</label>
-              <!-- The course options are added by js/courses.js from the database -->
               <select id="course" name="course" class="form-control" required>
                 <option value="">Choose a course</option>
                 <option value="Other">Other</option>
