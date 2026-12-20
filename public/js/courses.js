@@ -154,9 +154,20 @@ function applyCoursesTheme() {
       element.style.boxShadow = "0 1px 3px rgba(40, 91, 32, 0.12)";
     }
 
-    // Selected filter mode uses a bright lime background, so keep its text dark.
+    // Keep the OR/AND switch distinct and readable in light mode.
+    if (element.matches(".filter-mode-switch")) {
+      element.style.backgroundColor = "#e8eee2";
+      element.style.borderColor = "#b6c6aa";
+    }
+
+    if (element.matches(".filter-mode-indicator")) {
+      element.style.backgroundColor = "#b7ff00";
+    }
+
     if (element.matches(".filter-mode-option[aria-pressed='true']")) {
       element.style.color = "#171717";
+    } else if (element.matches(".filter-mode-option")) {
+      element.style.color = "#596454";
     }
   });
 }
