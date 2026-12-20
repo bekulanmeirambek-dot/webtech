@@ -131,7 +131,8 @@ function updateMessageCount() {
   const currentLength = messageField.value.length;
   messageCount.textContent = `${currentLength} / 300`;
 
-  messageCount.classList.toggle("counter-warning", currentLength >= 270);
+  messageCount.classList.toggle("text-red-400", currentLength >= 270);
+  messageCount.classList.toggle("font-bold", currentLength >= 270);
 }
 
 messageField.addEventListener("input", updateMessageCount);
