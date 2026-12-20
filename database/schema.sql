@@ -5,6 +5,7 @@
 SET client_encoding = 'UTF8';
 
 DROP TABLE IF EXISTS applications;
+DROP TABLE IF EXISTS course_categories; -- remove the obsolete table from older database versions
 DROP TABLE IF EXISTS courses;
 
 -- Table 1: the course cards shown on the website (courses.html) and managed on the admin page.
