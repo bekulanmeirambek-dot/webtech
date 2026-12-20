@@ -96,6 +96,13 @@ function applyCoursesTheme() {
       }
     }
 
+    // Outline the complete course heading and filter controls in light mode.
+    if (element.id === "course-filter-panel") {
+      element.style.backgroundColor = "#ffffff";
+      element.style.borderColor = "#cbd8bf";
+      element.style.boxShadow = "0 4px 18px rgba(40, 91, 32, 0.07)";
+    }
+
     // Give the theme toggle a softer, more polished appearance in light mode.
     if (element.id === "theme-toggle") {
       element.style.backgroundColor = "#e8f3dc";
