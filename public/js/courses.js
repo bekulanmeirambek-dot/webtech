@@ -260,14 +260,30 @@ function courseMatchesCategories(course) {
   return selected.every((category) => courseCategories.includes(category));
 }
 
-function updateFilterInterface() {
+function updateFilterInterface(matchingCount = courses.length) {
   const selectedCount = selectedCategories.size;
 
   categoryCheckboxes.forEach((checkbox) => {
+    const category = checkbox.value;
     const option = checkbox.closest(".category-option");
+    const countElement = option?.querySelector("[data-category-count]");
+    const categoryCount = courses.filter((course) =>
+      normalizeCategories(course.category).includes(category)
+    ).length;
+
+    if (countElement) countElement.textContent = String(categoryCount);
+
+    // Keep the selected state visible and prevent choosing empty categories.
+    checkbox.disabled = categoryCount === 0 && !checkbox.checked;
+    option?.classList.toggle("opacity-40", categoryCount === 0 && !checkbox.checked);
+    option?.classList.toggle("cursor-not-allowed", categoryCount === 0 && !checkbox.checked);
+    option?.classList.toggle("border-[#b7ff00]", checkbox.checked);
+    option?.classList.toggle("bg-[#b7ff00]/10", checkbox.checked);
+    option?.classList.toggle("border-[#383838]", !checkbox.checked);
+    option?.setAttribute("aria-label", `${categoryNames[category] || category}: ${categoryCount} courses`);
   });
 
-  clearFiltersButton.disabled = selectedCount === 0;
+  clearFiltersButton.disabled = selectedCount === 0 && searchInput.value.trim() === "";
 
   filterLogicButtons.forEach((button) => {
     const isActive = button.dataset.filterLogic === filterLogic;
@@ -280,11 +296,11 @@ function updateFilterInterface() {
   }
 
   if (selectedCount === 0) {
-    filterSummary.textContent = "No categories selected · Showing all courses";
+    filterSummary.textContent = `All categories · ${matchingCount} courses found`;
   } else {
     const names = [...selectedCategories].map((category) => categoryNames[category] || category);
     const logicLabel = filterLogic === "or" ? "OR" : "AND";
-    filterSummary.textContent = `${selectedCount} selected: ${names.join(", ")} · ${logicLabel} mode`;
+    filterSummary.textContent = `${selectedCount} selected (${logicLabel}): ${names.join(", ")} · ${matchingCount} found`;
   }
 }
 
@@ -314,7 +330,7 @@ function renderCourses() {
   noCoursesMessage.hidden = matchingCourses.length !== 0;
   courseCount.textContent = `Showing ${matchingCourses.length} of ${courses.length} courses`;
 
-  updateFilterInterface();
+  updateFilterInterface(matchingCourses.length);
 }
 
 // The comparison table uses the same data as the course cards.
