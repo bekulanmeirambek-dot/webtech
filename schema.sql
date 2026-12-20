@@ -19,6 +19,14 @@ CREATE TABLE courses (
   icon            VARCHAR(10)  NOT NULL
 );
 
+-- A course can belong to multiple categories. Keep courses.category as the
+-- primary category for compatibility with existing records and older clients.
+CREATE TABLE course_categories (
+  course_id INTEGER NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  category VARCHAR(30) NOT NULL CHECK (category IN ('development', 'design', 'data')),
+  PRIMARY KEY (course_id, category)
+);
+
 -- Table 2: what visitors send with the contact form (applications and questions about courses).
 -- "course" stores the name the visitor chose, so an application stays readable
 -- even if the course card is deleted later.
