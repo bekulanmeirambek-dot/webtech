@@ -19,7 +19,7 @@ The fixes below address feedback from **both Midterm 1 and Midterm 2**:
 
 | Midterm 1 / Midterm 2 feedback (what was wrong) | What we changed | File(s) |
 |---|---|---|
-| Header did not visibly change when switching between light and dark themes | Added dedicated header theme variables so the header has a clearly different background, text, links and border in light mode. | `public/css/styles.css` |
+| Header did not visibly change when switching between light and dark themes | Added dedicated header theme variables so the header has a clearly different background, text, links and border in light mode. | `public/css/styles.css`, `public/js/common.js`, `public/js/courses.js` |
 | The Back to top arrow was missing or did not reliably return the visitor to the top | Added the accessible Back to top arrow to the Home and Courses pages and implemented smooth, reduced-motion-aware scrolling on the Courses page. | `public/index.html`, `public/courses.html`, `public/js/courses.js`, `public/css/styles.css` |
 
 Other technical changes made while preparing the final version (not part of the lecturer's feedback):
@@ -59,8 +59,8 @@ You need **Node.js 18 or newer** (https://nodejs.org) and **PostgreSQL 14 or new
 
 1. **Get the project** and open a terminal in its folder (the one that contains `server.js`):
    ```
-   git clone <your repository link>
-   cd <repository folder>
+   git clone https://github.com/bekulanmeirambek-dot/webtech.git
+   cd webtech
    ```
 2. **Install the dependencies** (Express, pg, dotenv):
    ```
