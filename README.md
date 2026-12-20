@@ -15,9 +15,9 @@ CodeStart is a website of an online school that teaches IT to complete beginners
 
 ## 3. Fixes table
 
-Fixes from the earlier (Midterm) feedback:
+The fixes below address feedback from **both Midterm 1 and Midterm 2**:
 
-| Feedback (what was wrong) | What we changed | File(s) |
+| Midterm 1 / Midterm 2 feedback (what was wrong) | What we changed | File(s) |
 |---|---|---|
 | Header did not visibly change when switching between light and dark themes | Added dedicated header theme variables so the header has a clearly different background, text, links and border in light mode. | `public/css/styles.css` |
 | The Back to top arrow was missing or did not reliably return the visitor to the top | Added the accessible Back to top arrow to the Home and Courses pages and implemented smooth, reduced-motion-aware scrolling on the Courses page. | `public/index.html`, `public/courses.html`, `public/js/courses.js`, `public/css/styles.css` |
@@ -167,6 +167,3 @@ curl -X POST http://localhost:3000/api/applications -H "Content-Type: applicatio
 
 The tables are not linked with a foreign key on purpose: `course` keeps the name the visitor chose, so an application is still readable after the admin deletes that course, and "Other" is allowed.
 
-## 7. Midterm 2 features (still working)
-
-Burger menu and light/dark theme saved in `localStorage` (`public/js/common.js`, all pages) · course cards with search and category filter (`public/js/courses.js`) · contact form with validation and success/error messages (`public/js/form.js`) · FAQ accordion (`public/js/faq.js`) · message character counter (`public/js/form.js`).
