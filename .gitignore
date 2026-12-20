@@ -1,0 +1,10 @@
+# Dependencies (restored with "npm install")
+node_modules/
+
+# Secrets: the real database password lives only here
+.env
+
+# System and log files
+.DS_Store
+Thumbs.db
+*.log
