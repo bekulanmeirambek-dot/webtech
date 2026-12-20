@@ -78,10 +78,10 @@
             <div class="flex items-center gap-3">
               <span class="text-sm text-[#b8b8b8]">Match</span>
               <input type="hidden" id="filter-logic" value="or">
-              <div class="filter-mode-switch relative flex rounded-full border border-[#383838] bg-[#1b1b1b] p-1" role="group" aria-label="How to combine selected categories">
+              <div class="filter-mode-switch relative flex w-28 rounded-full border border-[#383838] bg-[#1b1b1b] p-1" role="group" aria-label="How to combine selected categories">
                 <span class="filter-mode-indicator pointer-events-none absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-[#b7ff00] transition-transform duration-300 ease-in-out" aria-hidden="true"></span>
-                <button type="button" class="filter-mode-option relative z-10 rounded-full px-4 py-1 text-xs font-extrabold text-[#b8b8b8] aria-[pressed=true]:text-black" data-filter-logic="or" aria-pressed="true">OR</button>
-                <button type="button" class="filter-mode-option relative z-10 rounded-full px-4 py-1 text-xs font-extrabold text-[#b8b8b8] aria-[pressed=true]:text-black" data-filter-logic="and" aria-pressed="false">AND</button>
+                <button type="button" class="filter-mode-option relative z-10 flex-1 rounded-full px-2 py-1 text-center text-xs font-extrabold text-[#b8b8b8] aria-[pressed=true]:text-black" data-filter-logic="or" aria-pressed="true">OR</button>
+                <button type="button" class="filter-mode-option relative z-10 flex-1 rounded-full px-2 py-1 text-center text-xs font-extrabold text-[#b8b8b8] aria-[pressed=true]:text-black" data-filter-logic="and" aria-pressed="false">AND</button>
               </div>
             </div>
             <p class="m-0 text-sm text-[#b8b8b8]" id="filter-summary" aria-live="polite">No categories selected · Showing all courses</p>
