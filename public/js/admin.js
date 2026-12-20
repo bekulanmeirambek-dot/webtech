@@ -71,38 +71,7 @@ async function loadApplications() {
   }
 }
 
-// ---------- C. Update course level (PATCH /api/courses/:id) ----------
-async function updateCourseLevel(course, select) {
-  const previousLevel = course.level;
-  const nextLevel = select.value;
-  if (nextLevel === previousLevel) return;
-
-  select.disabled = true;
-  showMessage(deleteMessage, "", "");
-
-  try {
-    const response = await fetch(`/api/courses/${course.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ level: nextLevel })
-    });
-    const result = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      throw new Error(result.error || "The course level could not be updated.");
-    }
-
-    course.level = result.level;
-    showMessage(deleteMessage, `Updated level: ${course.name} → ${result.level}`, "success");
-  } catch (error) {
-    select.value = previousLevel;
-    showMessage(deleteMessage, error.message, "error");
-  } finally {
-    select.disabled = false;
-  }
-}
-
-// ---------- D. Delete courses (GET /api/courses, DELETE /api/courses/:id) ----------
+// ---------- C. Delete courses (GET /api/courses, DELETE /api/courses/:id) ----------
 async function deleteCourse(course) {
   showMessage(deleteMessage, "", "");
 
@@ -137,27 +106,11 @@ function renderCourses(courses) {
     const actionCell = document.createElement("td");
     actionCell.append(deleteButton);
 
-    const levelCell = document.createElement("td");
-    const levelSelect = document.createElement("select");
-    levelSelect.className = "form-control";
-    levelSelect.setAttribute("aria-label", `Level for ${course.name}`);
-
-    ["Beginner", "Intermediate", "Advanced"].forEach((level) => {
-      const option = document.createElement("option");
-      option.value = level;
-      option.textContent = level;
-      option.selected = level === course.level;
-      levelSelect.append(option);
-    });
-    levelSelect.addEventListener("change", () => updateCourseLevel(course, levelSelect));
-    levelCell.append(levelSelect);
-
     row.append(
       createCell(String(course.id)),
       createCell(`${course.icon} ${course.name}`),
       createCell((course.categories || [course.category]).map((category) => category[0].toUpperCase() + category.slice(1)).join(", ")),
-      levelCell,
-      createCell(`${course.price}`),
+      createCell(`$${course.price}`),
       actionCell
     );
     coursesBody.append(row);
