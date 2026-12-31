@@ -15,6 +15,7 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 app.use(express.json({ limit: "10kb" })); // fills req.body from JSON requests
+app.use(express.urlencoded({ extended: false, limit: "10kb" })); // also accepts standard HTML form requests
 
 // ---------- Admin authentication ----------
 // Credentials come from .env. Sessions are stored on the server, not in localStorage.
