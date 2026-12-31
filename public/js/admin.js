@@ -267,3 +267,17 @@ refreshApplicationsButton.addEventListener("click", loadApplications);
 updateCategorySelectionStatus();
 loadApplications();
 loadCourses();
+
+
+// ---------- Admin logout ----------
+const logoutButton = document.querySelector("#admin-logout");
+logoutButton?.addEventListener("click", async () => {
+  logoutButton.disabled = true;
+  try {
+    await fetch("/api/admin/logout", { method: "POST" });
+    window.location.replace("/admin-login.html");
+  } catch (error) {
+    logoutButton.disabled = false;
+    alert("Could not log out. Please try again.");
+  }
+});
