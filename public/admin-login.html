@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin Login | CodeStart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/admin-login.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">CodeStart</a>
+      <nav class="site-menu" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="courses.html" class="nav-link">Courses</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="page-intro">
+      <div class="container intro-inner">
+        <h1>Admin login</h1>
+        <p>Sign in with your administrator credentials to manage CodeStart.</p>
+      </div>
+    </section>
+    <div class="container admin-layout">
+      <section class="admin-panel" style="max-width: 480px; width: 100%; margin: 0 auto;" aria-labelledby="login-title">
+        <h2 id="login-title">Welcome back</h2>
+        <p class="panel-note">Only authorized administrators can access this page.</p>
+        <form id="admin-login-form">
+          <div class="form-group">
+            <label for="admin-username">Username</label>
+            <input class="form-control" id="admin-username" name="username" type="text" autocomplete="username" maxlength="100" required>
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Password</label>
+            <input class="form-control" id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn" id="admin-login-button" type="submit">Log in</button>
+          <p class="admin-message" id="login-message" role="alert" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <p class="copyright">© 2026 CodeStart. All rights reserved.</p>
+  </footer>
+</body>
+</html>
