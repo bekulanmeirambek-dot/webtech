@@ -15,6 +15,104 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 app.use(express.json({ limit: "10kb" })); // fills req.body from JSON requests
+
+// ---------- Admin authentication ----------
+// Credentials come from .env. Sessions are stored on the server, not in localStorage.
+const crypto = require("crypto");
+const adminSessions = new Map();
+const loginAttempts = new Map();
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 5;
+
+function readCookie(req, name) {
+  const cookieHeader = req.headers.cookie || "";
+  const item = cookieHeader.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="));
+  return item ? decodeURIComponent(item.slice(name.length + 1)) : "";
+}
+
+function getAdminSession(req) {
+  const token = readCookie(req, "codestart_admin_session");
+  const session = adminSessions.get(token);
+  if (!session) return null;
+  if (session.expiresAt <= Date.now()) {
+    adminSessions.delete(token);
+    return null;
+  }
+  return { token, session };
+}
+
+function requireAdmin(req, res, next) {
+  if (!getAdminSession(req)) {
+    if (req.path === "/admin.html") return res.redirect("/admin-login.html");
+    return res.status(401).json({ error: "Admin login required." });
+  }
+  next();
+}
+
+app.post("/api/admin/login", (req, res) => {
+  const username = cleanText(req.body?.username);
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const configuredUsername = process.env.ADMIN_USERNAME;
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  const ip = req.ip;
+  const now = Date.now();
+  const attempt = loginAttempts.get(ip);
+
+  if (attempt && now - attempt.startedAt < LOGIN_WINDOW_MS && attempt.count >= MAX_LOGIN_ATTEMPTS) {
+    return res.status(429).json({ error: "Too many login attempts. Try again in 15 minutes." });
+  }
+  if (!configuredUsername || !configuredPassword) {
+    return res.status(503).json({ error: "Admin login is not configured. Set ADMIN_USERNAME and ADMIN_PASSWORD in .env." });
+  }
+
+  const usernameMatches = username === configuredUsername;
+  const supplied = Buffer.from(password);
+  const expected = Buffer.from(configuredPassword);
+  const passwordMatches = supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
+
+  if (!usernameMatches || !passwordMatches) {
+    const nextAttempt = !attempt || now - attempt.startedAt >= LOGIN_WINDOW_MS
+      ? { startedAt: now, count: 1 }
+      : { ...attempt, count: attempt.count + 1 };
+    loginAttempts.set(ip, nextAttempt);
+    return res.status(401).json({ error: "Incorrect username or password." });
+  }
+
+  loginAttempts.delete(ip);
+  const token = crypto.randomBytes(32).toString("hex");
+  adminSessions.set(token, { expiresAt: now + SESSION_DURATION_MS });
+  res.cookie("codestart_admin_session", token, {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: SESSION_DURATION_MS,
+    path: "/",
+  });
+  res.status(200).json({ message: "Login successful." });
+});
+
+app.post("/api/admin/logout", (req, res) => {
+  const current = getAdminSession(req);
+  if (current) adminSessions.delete(current.token);
+  res.clearCookie("codestart_admin_session", {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+  });
+  res.status(200).json({ message: "Logged out." });
+});
+
+app.get("/api/admin/session", requireAdmin, (req, res) => {
+  res.status(200).json({ authenticated: true });
+});
+
+// Protect the HTML page before express.static can serve it.
+app.get("/admin.html", requireAdmin, (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "admin.html"));
+});
+
 app.use(express.static(path.join(__dirname, "public"))); // the website
 
 // ---------- Helpers ----------
@@ -135,7 +233,7 @@ app.get("/api/courses", async (req, res) => {
 });
 
 // ---------- Route 2: POST /api/courses — add a course (admin page) ----------
-app.post("/api/courses", async (req, res) => {
+app.post("/api/courses", requireAdmin, async (req, res) => {
   const { error, course } = validateCourse(req.body || {});
   if (error) {
     return res.status(400).json({ error });
@@ -166,7 +264,7 @@ app.post("/api/courses", async (req, res) => {
 });
 
 // ---------- Route 3: DELETE /api/courses/:id — delete a course (admin page) ----------
-app.delete("/api/courses/:id", async (req, res) => {
+app.delete("/api/courses/:id", requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
 
   // An id that is not a normal whole number cannot exist in the table
@@ -206,7 +304,7 @@ app.post("/api/applications", async (req, res) => {
 });
 
 // ---------- Route 5: GET /api/applications — all submissions (admin page) ----------
-app.get("/api/applications", async (req, res) => {
+app.get("/api/applications", requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(
       "SELECT id, name, email, course, message, created_at FROM applications ORDER BY created_at DESC, id DESC"
